@@ -29,6 +29,12 @@ void turnBy(int dir, float deg) {
   leftCount += dir * lroundf(rev * LEFT_CPR);
   rightCount += dir * lroundf(rev * RIGHT_CPR);
 }
+// Add encoder counts for driving straight forward by mm.
+void advanceBy(float mm) {
+  const float rev = mm / (PI * WHEEL_DIAMETER_M * 1000);
+  leftCount += LEFT_ENCODER_FORWARD_SIGN * lroundf(rev * LEFT_CPR);
+  rightCount += RIGHT_ENCODER_FORWARD_SIGN * lroundf(rev * RIGHT_CPR);
+}
 void stopped() {
   assert(!driving() && wheelL.target == 0 && wheelR.target == 0);
   assert(!simPwm[5] && !simPwm[6] && !simPwm[9] && !simPwm[10]);
@@ -45,14 +51,19 @@ void corner(int dir) {
   assert(state == ST_FOLLOW && pending == dir);
   float a,b;
   desiredRPM(a,b);
-  assert(a > 0 && b > 0 && (b-a)*dir > 0);
+  assert(a > 0 && a == b);   // marked: straight, no trim into the corner
   const float base = (a+b)/2;
-  assert(fabsf(a-b) <= 2*base*TRIM_MAX + 0.001f);
   samples(W,B,W,8); // mark survives trailing edge
-  samples(l,W,r,1);
+  samples(W,W,W,1);
   assert(state == ST_FOLLOW);
-  samples(l,W,r,1);
-  assert(state == ST_TURN && spin == dir);
+  samples(W,W,W,1);
+  assert(state == ST_ADVANCE && spin == dir);   // corner: outer left the tape with the centre
+  desiredRPM(a,b);
+  assert(a > 0 && a == b && fabsf(a - base*TURN_RATIO) < .001f);
+  advanceBy(ADVANCE_MM - 3); samples(W,W,W,1);
+  assert(state == ST_ADVANCE);
+  advanceBy(4); samples(W,W,W,1);
+  assert(state == ST_TURN && spin == dir && turnMinDeg == MIN_TURN_DEG);
   desiredRPM(a,b);
   assert(a == -b && b*dir > 0 && fabsf(fabsf(b)-base*TURN_RATIO) < .001f);
   samples(W,B,W,4); // early return to old edge
@@ -112,7 +123,24 @@ int main() {
     const int lSide = dir > 0 ? B : W, rSide = dir < 0 ? B : W;
     samples(lSide,B,rSide,SIDE_CONFIRM-1);
     samples(lSide,W,rSide,CENTER_CONFIRM);
-    assert(state == ST_TURN && spin == dir);
+    assert(state == ST_ADVANCE && spin == dir);
+    advanceBy(DRIFT_CHECK_MM + 1); samples(lSide,W,rSide,1);   // outer still black: drift
+    assert(state == ST_TURN && spin == dir && turnMinDeg == DRIFT_MIN_DEG);
+    turnBy(dir, DRIFT_MIN_DEG + 1);
+    samples(lSide,B,rSide,CENTER_CONFIRM);
+    assert(state == ST_FOLLOW && !pending);
+    // before any mark, an outer sensor nearing the edge steers toward it
+    fresh();
+    sensors(dir > 0 ? BLACK_ON[0] - 100 : W, B, dir < 0 ? BLACK_ON[2] - 100 : W);
+    simMs += IR_MS; sampleIR(); lineStep(simMs, GO_STRAIGHT);
+    { float a,b; desiredRPM(a,b); assert(a > 0 && b > 0 && (b-a)*dir > 0); }
+    // a short white gap during ADVANCE goes back to following
+    fresh();
+    samples(lSide,B,rSide,SIDE_CONFIRM);
+    samples(W,W,W,CENTER_CONFIRM);
+    assert(state == ST_ADVANCE);
+    samples(W,B,W,CENTER_CONFIRM);
+    assert(state == ST_FOLLOW);
     corner(dir);
     samples(W,B,W,MARK_HOLD_MS/IR_MS+2);
     assert(!pending);
@@ -135,7 +163,14 @@ int main() {
   assert(state == ST_GAVE_UP);
   stopped();
 
-  for (Junction j : {GO_STRAIGHT,TAKE_LEFT,TAKE_RIGHT}) {
+  if (!TRACK_HAS_CROSSINGS) {
+    // no crossings on this track: both outer black is ignored, the mark stays
+    fresh();
+    samples(B,B,W,SIDE_CONFIRM);
+    samples(B,B,B,5);
+    assert(state == ST_FOLLOW && pending == 1);
+  }
+  if (TRACK_HAS_CROSSINGS) for (Junction j : {GO_STRAIGHT,TAKE_LEFT,TAKE_RIGHT}) {
     fresh();
     samples(B,B,W,SIDE_CONFIRM,j);
     samples(B,B,B,5,j);
@@ -146,14 +181,18 @@ int main() {
     if (j == GO_STRAIGHT) assert(state == ST_FOLLOW && !pending);
     else assert(state == ST_TURN && spin == (j == TAKE_LEFT ? 1 : -1));
   }
-  fresh();
-  samples(B,B,B,4);
-  samples(B,W,W,(CROSS_TAIL_MS+CROSS_CLEAR_MS)/IR_MS+6);
-  assert(state == ST_SEARCH && spin == 1 && !pending);
+  if (TRACK_HAS_CROSSINGS) {
+    fresh();
+    samples(B,B,B,4);
+    samples(B,W,W,(CROSS_TAIL_MS+CROSS_CLEAR_MS)/IR_MS+6);
+    assert(state == ST_SEARCH && spin == 1 && !pending);
+  }
   // marked turn that misses the line: 150 deg cap, reverse search back past the start, stop
   fresh();
   samples(B,B,W,SIDE_CONFIRM);
   samples(W,W,W,CENTER_CONFIRM);
+  assert(state == ST_ADVANCE && spin == 1);
+  advanceBy(ADVANCE_MM + 1); samples(W,W,W,1);
   assert(state == ST_TURN && spin == 1);
   turnBy(1, MAX_TURN_DEG - 5); samples(W,W,W,1);
   assert(state == ST_TURN);
@@ -183,7 +222,7 @@ int main() {
   fresh();
   samples(B,B,W,SIDE_CONFIRM);
   samples(W,W,W,2);
-  assert(state == ST_TURN);
+  assert(state == ST_ADVANCE);
   Serial.input = "s"; tick(1);
   assert(!pending && state == ST_IDLE);
   stopped();
@@ -198,5 +237,5 @@ int main() {
   }
   assert(state == ST_FAULT);
   stopped();
-  std::cout << "PASS start/stop, telemetry, thresholds, both corners, search (both ways), 150 deg turn cap, junctions, timeouts and wheel faults\n";
+  std::cout << "PASS start/stop, telemetry, thresholds, both corners, drift vs corner, advance before pivot, search (both ways), 150 deg turn cap, junctions, timeouts and wheel faults\n";
 }

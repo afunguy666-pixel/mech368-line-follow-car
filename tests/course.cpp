@@ -62,6 +62,15 @@ int main(int argc, char** argv) try {
   const double ahead = argc > 2 ? std::stod(argv[2]) : SENSOR_AHEAD_MM;
   const double lagMs = argc > 3 ? std::stod(argv[3]) : 45;
   const double sideAhead = argc > 4 ? std::stod(argv[4]) : ahead;
+  // Real-car disturbances: right wheel speed error (%), start yaw (deg), start offset (mm, + = left)
+  const double biasPct = argc > 5 ? std::stod(argv[5]) : 0;
+  const double yaw0 = argc > 6 ? std::stod(argv[6]) : 0;
+  const double off0 = argc > 7 ? std::stod(argv[7]) : 0;
+  {
+    Point f{std::cos(c.yaw), std::sin(c.yaw)};
+    c.axle = c.axle + Point{-f.y, f.x} * off0;
+    c.yaw += yaw0 * PI / 180;
+  }
   if (ahead <= 0 || sideAhead <= 0 || lagMs <= 0) throw std::runtime_error("Invalid geometry or lag");
   std::cout << std::fixed << std::setprecision(1)
             << "Centre/side ahead (mm) " << ahead << '/' << sideAhead
@@ -121,7 +130,7 @@ int main(int argc, char** argv) try {
     }
 
     rpmL += alpha * (wheelL.target - rpmL);
-    rpmR += alpha * (wheelR.target - rpmR);
+    rpmR += alpha * (wheelR.target * (1 + biasPct / 100) - rpmR);
     revL += rpmL * dt / 60;
     revR += rpmR * dt / 60;
     const double mmPerRpm = PI * WHEEL_DIAMETER_M * 1000 * dt / 60;

@@ -23,12 +23,18 @@ const float TRACK_WIDTH_M    = USE_REV4_GEOMETRY ? 0.103473747f : 0.080f;
 constexpr float SIDE_OFFSET_MM = 35.0f;  // left and right spots, not mounting holes
 // Map replay assumes spots directly under the front edge (-10 - (-64.5)).
 // Use 65 if the optical row projects 10.5 mm beyond that edge.
+// MEASURE THIS on your car: wheel axle to the sensor spots, in mm. It sets
+// how far the car creeps forward at a corner before pivoting (ADVANCE_MM).
 const float SENSOR_AHEAD_MM = 54.5f;
 constexpr float LINE_WIDTH_MM = 50.0f;
 const unsigned long IR_MS = 5;
 const int SIDE_CONFIRM = 4;           // consecutive samples (3..5)
 const int CENTER_CONFIRM = 2;         // debounce both loss and recovery
 const unsigned long MARK_HOLD_MS = 450; // after side clears, 0 keeps a mark until used
+// The MECH 368 track has only 90-degree corners, no crossings. With false,
+// both outer sensors black at once is ignored (it happens when the car
+// meets a corner at an angle) instead of being treated as a crossing.
+const bool TRACK_HAS_CROSSINGS = false;
 enum Junction { GO_STRAIGHT, TAKE_LEFT, TAKE_RIGHT };
 const Junction JUNCTION = GO_STRAIGHT;
 const unsigned long CROSS_CLEAR_MS = 80; // bridge a short white gap after both sides clear
@@ -37,14 +43,25 @@ const unsigned long CROSS_TAIL_MS = 160; // bound travel with only one trailing 
 const float STRAIGHT_MPS = 0.10f;
 const float TURN_RATIO = 0.50f;       // magnitude of each wheel speed during a pivot
 const float SEARCH_RATIO = 0.32f;
-constexpr float TRIM_MAX = USE_REV4_GEOMETRY ? 0.09f : 0.07f;
+// Straight-line correction: wheel speed difference (fraction) when one outer
+// sensor reaches the tape edge (15%). Was 7%; too weak to recover from a few percent
+// wheel mismatch or from leaving a corner at an angle.
+constexpr float TRIM_MAX = USE_REV4_GEOMETRY ? 0.09f : 0.15f;
 const int EDGE_BAND_ADC = 650;        // respond only near a side threshold or darker
 const float TRIM_DEADBAND = 0.12f;
 const int FIRST_SEARCH = -1;          // no history: -1 right, +1 left
 // A front-mounted centre spot can sweep back across the SAME edge almost
 // immediately. Ignore that early black until the encoders show this much
 // rotation. Set to 0 for literal first stable black. Never finish on angle alone.
-const float MIN_TURN_DEG = USE_REV4_GEOMETRY ? 64.0f : 62.0f;
+// Measured from the moment the side mark was set. The car first drives
+// ADVANCE_MM so the axle sits over the new line; the centre spot is then
+// on the new line from about 63 to 117 degrees, so 80 leaves ~10 degrees.
+const float MIN_TURN_DEG = USE_REV4_GEOMETRY ? 64.0f : 80.0f;
+const float ADVANCE_MM = SENSOR_AHEAD_MM - LINE_WIDTH_MM / 2;   // ~29.5 mm
+// Drift, not a corner: the marked outer sensor is STILL black when the centre
+// loses the line. Pivot back without advancing and accept black after this.
+const float DRIFT_MIN_DEG = 10.0f;
+const float DRIFT_CHECK_MM = 8.0f;   // outer still black after this much travel = drift
 // A marked turn that has not found the line by MAX_TURN_DEG reverses into a
 // search back past its start, so it never swings round onto the old line.
 const float MAX_TURN_DEG = 150.0f;
@@ -61,7 +78,7 @@ static_assert(SIDE_CONFIRM >= 3 && SIDE_CONFIRM <= 5, "Choose 3..5 side samples"
 static_assert(SIDE_OFFSET_MM > LINE_WIDTH_MM / 2, "Side spots must straddle the tape");
 static_assert(TRIM_MAX >= 0 && TRIM_MAX < 1, "Both wheels must drive forward in FOLLOW");
 
-enum RunState { ST_IDLE, ST_COUNTDOWN, ST_FOLLOW, ST_CROSS, ST_TURN,
+enum RunState { ST_IDLE, ST_COUNTDOWN, ST_FOLLOW, ST_CROSS, ST_ADVANCE, ST_TURN,
                 ST_SEARCH, ST_GAVE_UP, ST_FAULT };
 
 struct Wheel {
@@ -236,12 +253,14 @@ bool apdsOk = false, streamIR = true, verbose = false;
 int pending = 0, lastSide = 0, spin = 0, candidate = 0;
 int sideHits = 0, whiteHits = 0, blackHits = 0;
 bool inhibitMark = false;
-float trim = 0, turnDeg = 0, searchLimit = 0;
+float trim = 0, turnDeg = 0, searchLimit = 0, turnMinDeg = 0;
+long markL = 0, markR = 0, advL = 0, advR = 0;
 int searchLeg = 0;
 long turnL = 0, turnR = 0;
 
 bool driving() {
-  return state == ST_FOLLOW || state == ST_CROSS || state == ST_TURN || state == ST_SEARCH;
+  return state == ST_FOLLOW || state == ST_CROSS || state == ST_ADVANCE ||
+         state == ST_TURN || state == ST_SEARCH;
 }
 
 const char* stateName() {
@@ -250,6 +269,7 @@ const char* stateName() {
     case ST_COUNTDOWN: return black[1] ? "COUNTDOWN" : "WAIT_BLACK";
     case ST_FOLLOW: return "FOLLOW";
     case ST_CROSS: return "CROSS";
+    case ST_ADVANCE: return spin > 0 ? "ADVANCE_L" : "ADVANCE_R";
     case ST_TURN: return spin > 0 ? "TURN_L" : "TURN_R";
     case ST_SEARCH: return spin > 0 ? "SEARCH_L" : "SEARCH_R";
     case ST_GAVE_UP: return "GAVE_UP";
@@ -306,11 +326,21 @@ void beginSpin(int dir, bool corner, unsigned long now, float limitDeg, int leg)
   turnDeg = 0;
   searchLimit = limitDeg;
   searchLeg = leg;
+  turnMinDeg = MIN_TURN_DEG;
   noInterrupts();
   turnL = leftCount;
   turnR = rightCount;
   interrupts();
   enter(corner ? ST_TURN : ST_SEARCH, now);
+}
+
+float advancedMm() {
+  noInterrupts();
+  long l = leftCount, r = rightCount;
+  interrupts();
+  float revL = LEFT_ENCODER_FORWARD_SIGN * (l - advL) / LEFT_CPR;
+  float revR = RIGHT_ENCODER_FORWARD_SIGN * (r - advR) / RIGHT_CPR;
+  return (revL + revR) * 0.5f * PI * WHEEL_DIAMETER_M * 1000.0f;
 }
 
 float pivotDegrees() {
@@ -335,7 +365,7 @@ void lineStep(unsigned long now, Junction junction) {
   if (state == ST_TURN || state == ST_SEARCH) {
     const bool corner = state == ST_TURN;
     turnDeg = pivotDegrees();
-    bool accept = mid && (!corner || turnDeg >= MIN_TURN_DEG);
+    bool accept = mid && (!corner || turnDeg >= turnMinDeg);
     blackHits = accept ? blackHits + 1 : 0;
     if (blackHits >= CENTER_CONFIRM) {
       lastSide = spin;
@@ -354,9 +384,30 @@ void lineStep(unsigned long now, Junction junction) {
     return;
   }
 
+  if (state == ST_ADVANCE) {
+    // centre back on black: it was a gap, not a corner
+    blackHits = mid ? blackHits + 1 : 0;
+    if (blackHits >= CENTER_CONFIRM) {
+      enter(ST_FOLLOW, now);
+    } else if (black[spin > 0 ? 0 : 2] && advancedMm() >= DRIFT_CHECK_MM) {
+      // marked outer sensor still black after a few mm: the car drifted off
+      // the side of the line (at a corner it leaves the tape with the centre)
+      beginSpin(spin, true, now, 0, 0);
+      turnMinDeg = DRIFT_MIN_DEG;
+    } else if (advancedMm() >= ADVANCE_MM) {
+      int dir = spin;
+      beginSpin(dir, true, now, 0, 0);
+      turnL = markL;            // count the yaw since the mark was set
+      turnR = markR;
+    } else if (now - since >= TURN_TIMEOUT_MS) {
+      enter(ST_GAVE_UP, now);
+    }
+    return;
+  }
+
   // Both sides override an earlier one-sided mark. Stay straight through
   // staggered trailing edges. A configured branch turns at the far edge.
-  if (both && state != ST_CROSS) {
+  if (TRACK_HAS_CROSSINGS && both && state != ST_CROSS) {
     pending = 0;
     enter(ST_CROSS, now);
   }
@@ -376,23 +427,39 @@ void lineStep(unsigned long now, Junction junction) {
     return;
   }
 
-  trim = mid ? steering() : 0;
-  if (side) lastSide = side;
-  else if (trim != 0) lastSide = trim > 0 ? 1 : -1;
-
   if (!side) inhibitMark = false;
   if (inhibitMark || !side || side != candidate) sideHits = 0;
   candidate = side;
   if (side && !inhibitMark) {
     if (sideHits < SIDE_CONFIRM) ++sideHits;
-    if (sideHits >= SIDE_CONFIRM) pending = side;
+    if (sideHits >= SIDE_CONFIRM && pending != side) {
+      pending = side;
+      noInterrupts();
+      markL = leftCount;
+      markR = rightCount;
+      interrupts();
+    }
   }
   if (pending && side == pending) lastSideMs = now;
   if (pending && MARK_HOLD_MS && now - lastSideMs > MARK_HOLD_MS) pending = 0;
 
+  // Once a side is marked, go straight (no trim) until the centre leaves the
+  // tape, so the car does not cut into the corner before the pivot.
+  trim = (mid && !pending) ? steering() : 0;
+  if (side) lastSide = side;
+  else if (trim != 0) lastSide = trim > 0 ? 1 : -1;
+
   whiteHits = mid ? 0 : whiteHits + 1;
   if (whiteHits >= CENTER_CONFIRM) {
-    if (pending) beginSpin(pending, true, now, 0, 0);
+    if (pending) {
+      // corner (or drift, decided in ADVANCE): drive the axle over the new line, then pivot
+      spin = pending;
+      noInterrupts();
+      advL = leftCount;
+      advR = rightCount;
+      interrupts();
+      enter(ST_ADVANCE, now);
+    }
     // A side streak can straddle the centre's falling edge. Give it at
     // most SIDE_CONFIRM samples of centre white before slow search.
     else if (!sideHits || whiteHits >= SIDE_CONFIRM)
@@ -404,7 +471,9 @@ void desiredRPM(float& l, float& r) {
   l = r = 0;
   if (!driving()) return;
   float base = STRAIGHT_MPS * 60.0f / (PI * WHEEL_DIAMETER_M);
-  if (state == ST_TURN || state == ST_SEARCH) {
+  if (state == ST_ADVANCE) {
+    l = r = base * TURN_RATIO;
+  } else if (state == ST_TURN || state == ST_SEARCH) {
     r = spin * base * (state == ST_TURN ? TURN_RATIO : SEARCH_RATIO);
     l = -r;
   } else {
@@ -517,6 +586,7 @@ void updateLEDs() {
     case ST_COUNTDOWN: setRGB(!black[1] && flash, flash, false); break;
     case ST_FOLLOW: setRGB(false, true, false); break;
     case ST_CROSS: setRGB(false, true, flash); break;
+    case ST_ADVANCE:
     case ST_TURN: setRGB(false, true, true); break;
     case ST_SEARCH: setRGB(false, flash, flash); break;
     case ST_GAVE_UP: setRGB(flash, false, flash); break;

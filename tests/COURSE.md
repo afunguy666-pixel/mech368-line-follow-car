@@ -10,8 +10,10 @@ g++ -std=c++17 -O2 -Itests/stubs tests/course.cpp -o course
 ```
 
 The optional arguments are the map path, centre probe distance ahead of the
-axle (mm), wheel response time constant (ms, default 45), and side probe
-distance ahead of the axle (mm, default equal to centre). The last argument
+axle (mm), wheel response time constant (ms, default 45), side probe
+distance ahead of the axle (mm, default equal to centre), and three real-car
+disturbances: right wheel speed error (%), start yaw (deg) and start offset
+(mm, + = left). The last argument
 allows a curved front edge. Lateral spacing comes from the sketch.
 
 Both configurations used a straight row at lateral offsets of −35, 0 and +35 mm.
@@ -57,3 +59,19 @@ then checks that the centre spot crosses a gate on the outgoing tape 130 mm
 past the corner while facing along that leg. The test ends when the centre
 spot comes within 25 mm of the final endpoint after all six gates. It does
 not test end-of-line braking. A nonzero exit status indicates failure.
+
+## Disturbed runs (2026-12-06, after the advance-before-pivot change)
+
+The car on the floor did not follow the line, while the undisturbed replay
+passed. With disturbances added, the previous logic passed only 40 of 150
+runs: a 7% trim could not hold a straight against a few percent of wheel
+mismatch, and corners ended at about 62 degrees. The current logic (15% trim,
+straight once marked, advance ~29.5 mm before the pivot, 80-degree gate,
+drift detection, no crossings) passes 149 of 150:
+sensor distance 40, 45, 54.5, 65, 75 mm x lag 25, 70 ms x right wheel error
+-6, 0, 3, 6, 10 % x start yaw -10, 0, 10 deg. The failure is 75 mm / 70 ms /
+-6 %. Undisturbed: 21 of 21 (40 to 80 mm, 25/45/70 ms).
+
+```sh
+./course tests/course.world 54.5 45 54.5 6 10 0   # 6% wheel error, 10 deg start yaw
+```
