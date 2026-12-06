@@ -1,16 +1,15 @@
 // MECH 368 standalone line follower | Nano 33 BLE Sense Rev2 + DRV8833
-// Install Arduino_APDS9960. USB at 115200: s stops, a or a swipe toggles.
-// A0/A1/A2 are left/centre/right, viewed from behind the car. Black reads high.
+// Install Arduino_APDS9960 and Arduino_BMI270_BMM150. USB at 115200.
+// Physical left/centre/right viewed from behind. Black reads high.
+// Keep the car stationary during CAL. Send s to stop, a to toggle, g to recalibrate.
 #include <Arduino.h>
 #include <Arduino_APDS9960.h>
+#include <Arduino_BMI270_BMM150.h>
 #include <math.h>
 
-// User settings. Replace these example 12-bit ADC thresholds independently.
-// At or above BLACK_ON = black, at or below WHITE_ON = white. In between,
-// keep the previous colour to reject flicker. No startup calibration.
-const int IR_PIN[3]   = { A0,   A1,   A2   };
-constexpr int BLACK_ON[3] = { 2375, 2375, 2375 };
-constexpr int WHITE_ON[3] = { 2125, 2125, 2125 };
+// One 12-bit threshold per physical L/C/R probe. Below it is bare wood.
+const int IR_PIN[3]   = { A2,   A1,   A0   };
+constexpr int BLACK_ON[3] = { 3600, 3320, 3420 };
 
 // false = this car as measured on 2026-12-06: 44 mm wheels, 80 mm track.
 // true = Rev4 front-drive CAD estimate (45 / 103.47 mm), not this build.
@@ -18,38 +17,45 @@ constexpr bool USE_REV4_GEOMETRY = false;
 const float WHEEL_DIAMETER_M = USE_REV4_GEOMETRY ? 0.045f : 0.044f;
 const float TRACK_WIDTH_M    = USE_REV4_GEOMETRY ? 0.103473747f : 0.080f;
 constexpr float SIDE_OFFSET_MM = 35.0f;  // left and right spots, not mounting holes
-// Map replay assumes spots directly under the front edge (-10 - (-64.5)).
+// Measure axle to spot row. This controls how far to advance before pivoting.
 // Use 65 if the optical row projects 10.5 mm beyond that edge.
-const float SENSOR_AHEAD_MM = 54.5f;
+float SENSOR_AHEAD_MM = 55.0f; // fixed on the car, configurable in the host replay
 constexpr float LINE_WIDTH_MM = 50.0f;
 const unsigned long IR_MS = 5;
 const int SIDE_CONFIRM = 4;           // consecutive samples (3..5)
 const int CENTER_CONFIRM = 2;         // debounce both loss and recovery
-const unsigned long MARK_HOLD_MS = 450; // after side clears, 0 keeps a mark until used
-enum Junction { GO_STRAIGHT, TAKE_LEFT, TAKE_RIGHT };
-const Junction JUNCTION = GO_STRAIGHT;
-const unsigned long CROSS_CLEAR_MS = 80; // bridge a short white gap after both sides clear
-const unsigned long CROSS_TAIL_MS = 160; // bound travel with only one trailing side black
+const unsigned long MARK_HOLD_MS = 200; // briefly bridge a gap at the far edge
+const unsigned long LONG_SIDE_MS = 750; // a prolonged edge alongside the car suggests drift
+const unsigned long OVERLAP_MS = 850; // lifetime of a direction seen before both sides darken
+// Release both motors together at line acquisition. Let the remaining yaw
+// decay, then accelerate from one shared forward speed with gyro trim.
+constexpr unsigned long COAST_MIN_MS = 50, COAST_MAX_MS = 140, EXIT_RAMP_MS = 320;
+constexpr float RELEASE_RATE_DPS = 9.0f;
+constexpr float COAST_LOOKAHEAD_S = 0.070f;
+constexpr int CLEAR_SIDE_SAMPLES = 6; // ordinary line recovery only
+// Consume each marked corner once. Both wheels must leave the old stripe
+// before a sustained wood/black/wood reading can arm another turn.
+constexpr float REARM_MM = 60.0f;
+constexpr unsigned long REARM_CLEAR_MS = 120, EXIT_LOST_MS = 60;
 
 const float STRAIGHT_MPS = 0.10f;
 const float TURN_RATIO = 0.50f;       // magnitude of each wheel speed during a pivot
 const float SEARCH_RATIO = 0.32f;
-constexpr float TRIM_MAX = USE_REV4_GEOMETRY ? 0.09f : 0.07f;
-const int EDGE_BAND_ADC = 650;        // respond only near a side threshold or darker
-const float TRIM_DEADBAND = 0.12f;
+// Left yaw is positive. With the component side up, verify a hand left turn
+// increases yaw in IDLE. Reverse this sign if the board is mounted upside down.
+constexpr float GYRO_SIGN = 1.0f;
+constexpr unsigned long GYRO_STALE_US = 120000, CAL_US = 2000000;
+constexpr float HEADING_KP = 0.033f, HEADING_KD = 0.004f; // wheel fraction per deg, per deg/s
+constexpr float HEADING_KI = 0.010f;
+constexpr float TRIM_MAX = 0.28f, IR_NUDGE_DEG = 5.0f;
+constexpr float CORNER_DEG = 90.0f, TURN_TOL_DEG = 3.0f;
+constexpr float COAST_MM = 10.0f; // forward travel during wheel reversal, tune on the floor
 const int FIRST_SEARCH = -1;          // no history: -1 right, +1 left
-// A front-mounted centre spot can sweep back across the SAME edge almost
-// immediately. Ignore that early black until the encoders show this much
-// rotation. Set to 0 for literal first stable black. Never finish on angle alone.
-const float MIN_TURN_DEG = USE_REV4_GEOMETRY ? 64.0f : 62.0f;
-// A marked turn that has not found the line by MAX_TURN_DEG reverses into a
-// search back past its start, so it never swings round onto the old line.
-const float MAX_TURN_DEG = 150.0f;
-// Unmarked loss: search SEARCH_SWEEP_DEG toward the last side, then sweep
-// back the other way to SEARCH_SWEEP_DEG past the start, then stop.
+// For a missed corner sweep slightly past the target, then search back.
+const float MAX_TURN_DEG = CORNER_DEG + 22.0f;
 const float SEARCH_SWEEP_DEG = 90.0f;
 // Safety nets if the encoders show no rotation (per turn / per search leg).
-const unsigned long TURN_TIMEOUT_MS = 3200, SEARCH_TIMEOUT_MS = 6000;
+const unsigned long TURN_TIMEOUT_MS = 4500, SEARCH_TIMEOUT_MS = 6000;
 const bool START_ON_POWER_UP = true;
 const unsigned long START_DELAY_MS = 3000, RESTART_DELAY_MS = 1000;
 const unsigned long GESTURE_COOLDOWN_MS = 350; // suppress duplicate starts only
@@ -58,7 +64,7 @@ static_assert(SIDE_CONFIRM >= 3 && SIDE_CONFIRM <= 5, "Choose 3..5 side samples"
 static_assert(SIDE_OFFSET_MM > LINE_WIDTH_MM / 2, "Side spots must straddle the tape");
 static_assert(TRIM_MAX >= 0 && TRIM_MAX < 1, "Both wheels must drive forward in FOLLOW");
 
-enum RunState { ST_IDLE, ST_COUNTDOWN, ST_FOLLOW, ST_CROSS, ST_TURN,
+enum RunState { ST_IDLE, ST_COUNTDOWN, ST_FOLLOW, ST_ADVANCE, ST_TURN,
                 ST_SEARCH, ST_GAVE_UP, ST_FAULT };
 
 struct Wheel {
@@ -110,10 +116,10 @@ const float WRONG_DIR_RPM = 8.0f;
 const unsigned long WRONG_DIR_TIME_MS = 500;
 
 constexpr bool validThreshold(int i) {
-  return 0 <= WHITE_ON[i] && WHITE_ON[i] < BLACK_ON[i] && BLACK_ON[i] <= 4095;
+  return 0 < BLACK_ON[i] && BLACK_ON[i] <= 4095;
 }
 static_assert(validThreshold(0) && validThreshold(1) && validThreshold(2),
-              "Each channel needs 0 <= WHITE_ON < BLACK_ON <= 4095");
+              "Each channel needs 0 < BLACK_ON <= 4095");
 
 void setRGB(bool r, bool g, bool b) {
   digitalWrite(LEDR, r ? LOW : HIGH);
@@ -225,28 +231,45 @@ bool computeWheel(Wheel& w, float dt, unsigned long stepMs) {
 // Navigation runs on fresh IR samples, independently of the wheel PI period.
 // A positive direction means the line is to the left (right wheel faster).
 RunState state = ST_IDLE;
-unsigned long since = 0, delayMs = 0, lastSideMs = 0, lastBothMs = 0, lastCrossMs = 0;
+unsigned long since = 0, delayMs = 0, lastSideMs = 0;
 unsigned long lastIR = 0, lastSample = 0, lastPrint = 0, lastGestureCheck = 0;
 int raw[3] = {};
 bool black[3] = {};
 bool apdsOk = false, streamIR = true, verbose = false;
 int pending = 0, lastSide = 0, spin = 0, candidate = 0;
 int sideHits = 0, whiteHits = 0, blackHits = 0;
-bool inhibitMark = false;
+bool inhibitMark = false, overlap = false;
+unsigned long overlapStart = 0, rampStart = 0;
+bool exiting = false, coasting = false;
+int clearHits = 0;
+bool turnLocked = false;
+unsigned long centredSince = 0, lostSince = 0;
+float exitTravelMm = 0;
+bool imuOk = false, calibrated = false, longSide = false, cornerSearch = false;
+unsigned long lastGyroUs = 0, pollUs = 0, calStartUs = 0, sideStartMs = 0;
+long calL = 0, calR = 0;
+int calN = 0;
+float calMean = 0, calM2 = 0, bias = 0, yaw = 0, rate = 0, previousRate = 0;
+float heading = 0, turnStart = 0, cornerStart = 0, goal = 0, headingI = 0, nudge = 0;
 float trim = 0, turnDeg = 0, searchLimit = 0;
+// Dead reckoning from the start of each straight. Positive is left of the
+// reference ray. The IR sensors remain the only direct observation of tape.
+float forwardMm = 0, lateralMm = 0, lastOdomYaw = 0;
 int searchLeg = 0;
 long turnL = 0, turnR = 0;
 
 bool driving() {
-  return state == ST_FOLLOW || state == ST_CROSS || state == ST_TURN || state == ST_SEARCH;
+  return state == ST_FOLLOW || state == ST_ADVANCE || state == ST_TURN || state == ST_SEARCH;
 }
 
 const char* stateName() {
+  if (!imuOk) return "IMU_FAULT";
+  if (!calibrated) return "CAL";
   switch (state) {
     case ST_IDLE: return "IDLE";
     case ST_COUNTDOWN: return black[1] ? "COUNTDOWN" : "WAIT_BLACK";
     case ST_FOLLOW: return "FOLLOW";
-    case ST_CROSS: return "CROSS";
+    case ST_ADVANCE: return "ADVANCE";
     case ST_TURN: return spin > 0 ? "TURN_L" : "TURN_R";
     case ST_SEARCH: return spin > 0 ? "SEARCH_L" : "SEARCH_R";
     case ST_GAVE_UP: return "GAVE_UP";
@@ -255,20 +278,98 @@ const char* stateName() {
 }
 
 void enter(RunState next, unsigned long now) {
+  exiting = coasting = false;
+  turnLocked = false;
+  clearHits = 0;
+  overlap = false;
   state = next;
   since = now;
   whiteHits = blackHits = sideHits = candidate = 0;
   trim = 0;
+  if (next == ST_FOLLOW) {
+    forwardMm = lateralMm = 0;
+    lastOdomYaw = yaw;
+  }
   if (!driving()) {
     pending = lastSide = spin = 0;
-    inhibitMark = false;
+    inhibitMark = longSide = cornerSearch = false;
+    headingI = nudge = 0;
     hardStop();
   }
 }
 
+void imuFault(const char* reason) {
+  calibrated = false;
+  imuOk = false;
+  faultReason = reason;
+  enter(ST_FAULT, millis());
+  Serial.println(reason);
+}
+
+void resetCalibration() {
+  calN = 0;
+  calMean = calM2 = 0;
+  noInterrupts();
+  calL = leftCount; calR = rightCount;
+  interrupts();
+}
+
+void startCalibration(bool arm) {
+  enter(ST_IDLE, millis());
+  calibrated = false;
+  if (!imuOk) imuOk = IMU.begin();
+  if (!imuOk) { imuFault("IMU init failed. Send g to retry."); return; }
+  resetCalibration();
+  yaw = rate = previousRate = 0;
+  lastGyroUs = pollUs = micros();
+  delayMs = START_DELAY_MS;
+  if (arm) enter(ST_COUNTDOWN, millis());
+}
+
+void updateGyro() {
+  if (!imuOk) return;
+  unsigned long us = micros();
+  if (us - pollUs < 2000) return;
+  pollUs = us;
+  if (us - lastGyroUs > GYRO_STALE_US) {
+    imuFault("IMU data stale. Stop and send g."); return;
+  }
+  if (!IMU.gyroscopeAvailable()) return;
+  float x,y,z;
+  if (!IMU.readGyroscope(x,y,z) || !isfinite(z) || fabsf(z) > 400) {
+    imuFault("Invalid gyro sample. Send g."); return;
+  }
+  unsigned long elapsed = us - lastGyroUs;
+  lastGyroUs = us;
+  if (!calibrated) {
+    noInterrupts();
+    long l = leftCount, r = rightCount;
+    interrupts();
+    if (labs(l-calL) > 3 || labs(r-calR) > 3 || fabsf(z) > 5 ||
+        (calN > 10 && fabsf(z-calMean) > 1.5f)) {
+      resetCalibration(); return;
+    }
+    if (!calN) calStartUs = us;
+    float d = z - calMean;
+    calMean += d / ++calN;
+    calM2 += d * (z-calMean);
+    if (us-calStartUs >= CAL_US && calN >= 100) {
+      if (calM2 / calN > 0.16f) { resetCalibration(); return; }
+      bias = calMean;
+      calibrated = true;
+      Serial.print("# Gyro ready, bias dps="); Serial.println(bias);
+    }
+    return;
+  }
+  float v = GYRO_SIGN * (z-bias);
+  yaw += (previousRate + v) * (0.5e-6f * elapsed);
+  previousRate = v;
+  rate += (elapsed / (30000.0f + elapsed)) * (v-rate);
+}
+
 void toggleRun() {
   if (driving() || state == ST_COUNTDOWN) enter(ST_IDLE, millis());
-  else {
+  else if (imuOk) {
     delayMs = RESTART_DELAY_MS;
     enter(ST_COUNTDOWN, millis());
   }
@@ -277,123 +378,233 @@ void toggleRun() {
 void sampleIR() {
   for (int i = 0; i < 3; ++i) {
     raw[i] = analogRead(IR_PIN[i]);
-    if (raw[i] >= BLACK_ON[i]) black[i] = true;
-    else if (raw[i] <= WHITE_ON[i]) black[i] = false;
+    black[i] = raw[i] >= BLACK_ON[i];
   }
 }
 
-// Ignore differences far down in the white range. Scale each side relative
-// to its own threshold so unequal white readings cannot demand a hard turn.
-float edge(int i) {
-  float level = 1.0f + (raw[i] - BLACK_ON[i]) / float(EDGE_BAND_ADC);
-  return constrain(level, 0.0f, 1.0f);
-}
-
-float steering() {
-  float diff = edge(0) - edge(2);
-  float mag = fabsf(diff) - TRIM_DEADBAND;
-  if (mag <= 0) return 0;
-  return (diff > 0 ? 1 : -1) * TRIM_MAX * mag / (1.0f - TRIM_DEADBAND);
-}
-
-// limitDeg / leg only matter for a search (leg 0 = first sweep, 1 = last).
-// No default arguments: the Arduino prototype generator repeats them.
-void beginSpin(int dir, bool corner, unsigned long now, float limitDeg, int leg) {
-  spin = dir;
-  turnDeg = 0;
-  searchLimit = limitDeg;
-  searchLeg = leg;
+void anchorMotion() {
+  turnStart = yaw;
   noInterrupts();
-  turnL = leftCount;
-  turnR = rightCount;
+  turnL = leftCount; turnR = rightCount;
   interrupts();
-  enter(corner ? ST_TURN : ST_SEARCH, now);
 }
 
-float pivotDegrees() {
+void wheelRevolutions(float& revL, float& revR) {
   noInterrupts();
   long l = leftCount, r = rightCount;
   interrupts();
-  float revL = LEFT_ENCODER_FORWARD_SIGN * (l - turnL) / LEFT_CPR;
-  float revR = RIGHT_ENCODER_FORWARD_SIGN * (r - turnR) / RIGHT_CPR;
-  return spin * (revR - revL) * 180.0f * WHEEL_DIAMETER_M / TRACK_WIDTH_M;
+  revL = LEFT_ENCODER_FORWARD_SIGN * (l - turnL) / LEFT_CPR;
+  revR = RIGHT_ENCODER_FORWARD_SIGN * (r - turnR) / RIGHT_CPR;
 }
 
-void lineStep(unsigned long now, Junction junction) {
+float encoderMotion(bool angle) {
+  float revL, revR;
+  wheelRevolutions(revL, revR);
+  if (angle) return (revR - revL) * 180.0f * WHEEL_DIAMETER_M / TRACK_WIDTH_M;
+  return (revR + revL) * 500.0f * PI * WHEEL_DIAMETER_M;
+}
+
+void startCorner(int dir, unsigned long now) {
+  spin = dir;
+  goal = heading + dir * CORNER_DEG;
+  pending = 0;
+  headingI = nudge = turnDeg = 0;
+  anchorMotion();
+  enter(ST_ADVANCE, now);
+}
+
+void search(int dir, unsigned long now, float limit, int leg, bool afterCorner) {
+  spin = dir;
+  turnDeg = 0;
+  searchLimit = limit;
+  searchLeg = leg;
+  cornerSearch = afterCorner;
+  anchorMotion();
+  enter(ST_SEARCH, now);
+}
+
+void holdHeading(float irDeg) {
+  // Called once per IR sample. Decay the IR offset gently after leaving an edge.
+  nudge += (irDeg != 0 ? 0.10f : 0.012f) * (irDeg-nudge);
+  float err = heading + nudge - yaw;
+  if (!exiting && fabsf(err) < 6 && fabsf(nudge) < 0.5f)
+    headingI = constrain(headingI + HEADING_KI * err * IR_MS * 0.001f, -0.10f, 0.10f);
+  trim = constrain(HEADING_KP * err - HEADING_KD * rate + headingI, -TRIM_MAX, TRIM_MAX);
+}
+
+void updateExit(unsigned long now) {
+  if (!exiting) return;
+  unsigned long elapsed = now-since;
+  if (coasting && elapsed >= COAST_MIN_MS &&
+      (fabsf(rate) <= RELEASE_RATE_DPS || elapsed >= COAST_MAX_MS)) {
+    coasting = false;
+    rampStart = now;
+  }
+  if (!coasting && now-rampStart >= EXIT_RAMP_MS) exiting = false;
+}
+
+void leaveCorner(unsigned long now) {
+  // Neither side may steer, mark a new turn or select a search direction.
+  // Heading feedback still corrects genuine yaw in either direction.
+  holdHeading(0);
+  float revL, revR;
+  wheelRevolutions(revL, revR);
+  exitTravelMm = fminf(revL, revR) * PI * WHEEL_DIAMETER_M * 1000.0f;
+
+  if (!black[1]) {
+    clearHits = 0;
+    if (!whiteHits) { lostSince = now; whiteHits = 1; }
+    if (now-lostSince >= EXIT_LOST_MS) {
+      enter(ST_GAVE_UP, now);
+      Serial.println("# Centre lost leaving corner. Stopped without another turn.");
+    }
+    return;
+  }
+  whiteHits = 0;
+  if (exitTravelMm < REARM_MM || black[0] || black[2]) {
+    clearHits = 0;
+    return;
+  }
+  if (!clearHits) {
+    centredSince = now;
+    clearHits = 1;
+  } else if (now-centredSince >= REARM_CLEAR_MS) {
+    turnLocked = false;
+    clearHits = 0;
+    Serial.println("# Ready for a new corner");
+  }
+}
+
+void lineStep(unsigned long now) {
   const bool mid = black[1], both = black[0] && black[2];
   const int side = int(black[0]) - int(black[2]);
 
   if (state == ST_COUNTDOWN) {
     if (!mid) since = now;
-    else if (now - since >= delayMs) enter(ST_FOLLOW, now);
+    else if (calibrated && now-since >= delayMs) {
+      heading = goal = yaw;
+      enter(ST_FOLLOW, now);
+    }
   }
   if (!driving()) return;
 
+  if (state == ST_ADVANCE) {
+    // At centre loss the front spot is at the far edge of the outgoing tape.
+    // Move the axle nearer its centre before rotating.
+    holdHeading(0);
+    if (encoderMotion(false) >= fmaxf(0, SENSOR_AHEAD_MM - LINE_WIDTH_MM/2 - COAST_MM)) {
+      // If the same side still sees black past the expected far edge, the
+      // car may have drifted along the stripe. Reacquire it instead of
+      // committing to a right angle. The centre can also recover on approach.
+      if (mid) {
+        inhibitMark = true;
+        enter(ST_FOLLOW, now);
+      } else if (side == spin) {
+        search(spin, now, SEARCH_SWEEP_DEG, 0, false);
+      } else {
+        anchorMotion();
+        cornerStart = yaw;
+        enter(ST_TURN, now);
+      }
+    } else if (now-since >= 1000) enter(ST_GAVE_UP, now);
+    return;
+  }
   if (state == ST_TURN || state == ST_SEARCH) {
     const bool corner = state == ST_TURN;
-    turnDeg = pivotDegrees();
-    bool accept = mid && (!corner || turnDeg >= MIN_TURN_DEG);
-    blackHits = accept ? blackHits + 1 : 0;
-    if (blackHits >= CENTER_CONFIRM) {
-      lastSide = spin;
-      pending = 0;
-      inhibitMark = true; // do not mark the departing branch as another corner
-      enter(ST_FOLLOW, now);
-    } else if (corner && turnDeg >= MAX_TURN_DEG) {
-      // missed the new line: swing back past the start, never onto the old line
-      beginSpin(-spin, false, now, MAX_TURN_DEG + SEARCH_SWEEP_DEG, 1);
-    } else if (!corner && turnDeg >= searchLimit) {
-      if (searchLeg == 0) beginSpin(-spin, false, now, 2 * SEARCH_SWEEP_DEG, 1);
-      else enter(ST_GAVE_UP, now);
-    } else if (now - since >= (corner ? TURN_TIMEOUT_MS : SEARCH_TIMEOUT_MS)) {
-      enter(ST_GAVE_UP, now);
-    }
-    return;
-  }
-
-  // Both sides override an earlier one-sided mark. Stay straight through
-  // staggered trailing edges. A configured branch turns at the far edge.
-  if (both && state != ST_CROSS) {
-    pending = 0;
-    enter(ST_CROSS, now);
-  }
-  if (state == ST_CROSS) {
-    if (both) lastBothMs = now;
-    if (both || (side && now - lastBothMs < CROSS_TAIL_MS)) {
-      lastCrossMs = now;
+    turnDeg = spin * (yaw-turnStart);
+    float enc = spin * encoderMotion(true);
+    if (enc > 24 && turnDeg < 5) {
+      imuFault("Gyro/encoder turn mismatch. Check mounting and GYRO_SIGN, then g.");
       return;
     }
-    if (junction != GO_STRAIGHT) {
-      pending = junction == TAKE_LEFT ? 1 : -1;
-      beginSpin(pending, true, now, 0, 0);
-    } else if (now - lastCrossMs >= CROSS_CLEAR_MS) {
-      inhibitMark = side != 0;
+    float remaining = spin * (goal-yaw);
+    // Release earlier when yaw rate is high. Require the actual heading to
+    // be within tolerance even when the projected angle is already on target.
+    float release = constrain(spin * rate * COAST_LOOKAHEAD_S + 0.35f, 1.2f, TURN_TOL_DEG);
+    bool accept = mid && (!(corner || cornerSearch) ||
+                         (remaining <= release && remaining >= -TURN_TOL_DEG));
+    blackHits = accept ? blackHits+1 : 0;
+    if (blackHits >= CENTER_CONFIRM) {
+      // The old independent ramps let one wheel accelerate while its
+      // partner was still reversing. Coast together and clear both PI sums.
+      hardStop();
+      const bool completedCorner = corner || cornerSearch;
+      if (completedCorner) {
+        Serial.print("# Corner measured="); Serial.print(yaw-cornerStart,1);
+        Serial.print(" requested="); Serial.print(goal-cornerStart,1);
+        Serial.print(" error="); Serial.println(yaw-goal);
+        heading = goal;
+      }
+      else if (fabsf(yaw-heading) > 25) heading = yaw;
+      lastSide = completedCorner ? 0 : spin;
+      pending = 0;
+      inhibitMark = !completedCorner;
+      cornerSearch = longSide = false;
+      nudge = headingI = 0;
       enter(ST_FOLLOW, now);
+      exiting = coasting = true;
+      if (completedCorner) {
+        anchorMotion(); // count only forward progress after this turn
+        exitTravelMm = 0;
+        turnLocked = true;
+      }
+    } else if (corner && ((remaining < -TURN_TOL_DEG && mid) ||
+                         remaining <= CORNER_DEG-MAX_TURN_DEG)) {
+      search(-spin, now, 45, 1, true);
+    } else if (!corner && turnDeg >= searchLimit) {
+      if (searchLeg == 0) search(-spin, now, 2*SEARCH_SWEEP_DEG, 1, false);
+      else enter(ST_GAVE_UP, now);
+    } else if (now-since >= (corner ? TURN_TIMEOUT_MS : SEARCH_TIMEOUT_MS)) {
+      enter(ST_GAVE_UP, now);
+      Serial.println(corner ? "# Turn timed out" : "# Search timed out");
     }
     return;
   }
 
-  trim = mid ? steering() : 0;
-  if (side) lastSide = side;
-  else if (trim != 0) lastSide = trim > 0 ? 1 : -1;
-
-  if (!side) inhibitMark = false;
-  if (inhibitMark || !side || side != candidate) sideHits = 0;
-  candidate = side;
-  if (side && !inhibitMark) {
-    if (sideHits < SIDE_CONFIRM) ++sideHits;
-    if (sideHits >= SIDE_CONFIRM) pending = side;
+  updateExit(now);
+  if (turnLocked) { leaveCorner(now); return; }
+  // A simultaneous dark pair has no direction. Keep an already confirmed
+  // mark briefly, even if the opposite probe is the last one to clear.
+  if (both && pending && !overlap && now-lastSideMs <= MARK_HOLD_MS) {
+    overlap = true;
+    overlapStart = now;
+    nudge = 0;
   }
-  if (pending && side == pending) lastSideMs = now;
-  if (pending && MARK_HOLD_MS && now - lastSideMs > MARK_HOLD_MS) pending = 0;
+  if (overlap && now-overlapStart >= OVERLAP_MS) {
+    overlap = false;
+    pending = 0;
+  }
+  // A short clear interval is enough after an unmarked search or aborted approach.
+  if (inhibitMark) {
+    clearHits = (!black[0] && !black[2]) ? clearHits+1 : 0;
+    if (clearHits >= CLEAR_SIDE_SAMPLES) inhibitMark = false;
+  }
+  const int cue = (inhibitMark || overlap) ? 0 : side;
+  holdHeading(mid ? cue * IR_NUDGE_DEG * (longSide ? 2.0f : 1.0f) : 0);
+  if (cue) lastSide = cue;
+  else if (fabsf(nudge) > 1) lastSide = nudge > 0 ? 1 : -1;
+
+  if (!cue || cue != candidate) {
+    sideHits = 0;
+    sideStartMs = now;
+    longSide = false;
+  }
+  if (cue && now-sideStartMs >= LONG_SIDE_MS) { longSide = true; pending = sideHits = 0; }
+  candidate = cue;
+  if (cue && !longSide) {
+    if (sideHits < SIDE_CONFIRM) ++sideHits;
+    if (sideHits >= SIDE_CONFIRM) pending = cue;
+  }
+  if (pending && cue == pending) lastSideMs = now;
+  if (pending && !overlap && MARK_HOLD_MS && now - lastSideMs > MARK_HOLD_MS) pending = 0;
 
   whiteHits = mid ? 0 : whiteHits + 1;
   if (whiteHits >= CENTER_CONFIRM) {
-    if (pending) beginSpin(pending, true, now, 0, 0);
+    if (pending) startCorner(pending, now);
     // A side streak can straddle the centre's falling edge. Give it at
     // most SIDE_CONFIRM samples of centre white before slow search.
     else if (!sideHits || whiteHits >= SIDE_CONFIRM)
-      beginSpin(lastSide ? lastSide : FIRST_SEARCH, false, now, SEARCH_SWEEP_DEG, 0);
+      search(lastSide ? lastSide : FIRST_SEARCH, now, SEARCH_SWEEP_DEG, 0, false);
   }
 }
 
@@ -402,9 +613,19 @@ void desiredRPM(float& l, float& r) {
   if (!driving()) return;
   float base = STRAIGHT_MPS * 60.0f / (PI * WHEEL_DIAMETER_M);
   if (state == ST_TURN || state == ST_SEARCH) {
-    r = spin * base * (state == ST_TURN ? TURN_RATIO : SEARCH_RATIO);
+    float fraction = cornerSearch ? 0.19f : SEARCH_RATIO;
+    if (state == ST_TURN) {
+      float remaining = spin * (goal-yaw);
+      fraction = constrain(remaining * 0.016f, 0.19f, TURN_RATIO);
+    }
+    r = spin * base * fraction;
     l = -r;
   } else {
+    if (coasting) return;
+    if (exiting) {
+      float fraction = constrain(float(millis()-rampStart) / EXIT_RAMP_MS, 0.0f, 1.0f);
+      base *= fraction;
+    }
     l = base * (1 - trim);
     r = base * (1 + trim);
   }
@@ -423,6 +644,14 @@ void controlStep(float desL, float desR, float dt, unsigned long stepMs) {
   measureWheel(wheelR, cr, dt);
 
   if (!driving()) return;
+
+  if (state == ST_FOLLOW) {
+    float ds = (wheelL.rpm + wheelR.rpm) * (PI * WHEEL_DIAMETER_M * 1000.0f / 120.0f) * dt;
+    float rad = (0.5f * (yaw + lastOdomYaw) - heading) * (PI / 180.0f);
+    forwardMm += ds * cosf(rad);
+    lateralMm += ds * sinf(rad);
+    lastOdomYaw = yaw;
+  }
 
   float step = RAMP_RPM_PER_S * dt;
   wheelL.target = rampTowards(wheelL.target, desL, step);
@@ -459,10 +688,28 @@ void printStatus() {
   }
   Serial.print(" state="); Serial.print(stateName());
   Serial.print(" mark="); Serial.print(pending > 0 ? "L" : pending < 0 ? "R" : "-");
+  if (turnLocked) {
+    Serial.print(" turn=LOCKED minMm="); Serial.print(exitTravelMm,1);
+  } else if (state == ST_FOLLOW) Serial.print(" turn=READY");
+  if (overlap) Serial.print(" overlap");
+  if (exiting) Serial.print(coasting ? " exit=coast" : " exit=ramp");
   Serial.print(" rpm="); Serial.print(wheelL.target, 1);
   Serial.print(","); Serial.print(wheelR.target, 1);
   if (state == ST_TURN || state == ST_SEARCH) { Serial.print(" deg="); Serial.print(turnDeg, 1); }
+  Serial.print(" yaw="); Serial.print(yaw,1);
+  Serial.print(" ref="); Serial.print(state == ST_TURN || state == ST_ADVANCE || cornerSearch ? goal : heading,1);
+  Serial.print(" dps="); Serial.print(rate,1);
+  if (state == ST_FOLLOW) {
+    Serial.print(" err="); Serial.print(heading-yaw,1);
+    Serial.print(" fwdMm="); Serial.print(forwardMm,1);
+    Serial.print(" leftMm="); Serial.print(lateralMm,1);
+  }
   if (verbose) {
+    Serial.print(" trim="); Serial.print(trim,3);
+    Serial.print(" bias="); Serial.print(bias,3);
+    if (state == ST_TURN || state == ST_SEARCH) {
+      Serial.print(" encDeg="); Serial.print(spin*encoderMotion(true),1);
+    }
     Serial.print(" measured="); Serial.print(wheelL.rpm, 1);
     Serial.print(","); Serial.print(wheelR.rpm, 1);
     Serial.print(" pwm="); Serial.print(wheelL.dir * wheelL.duty);
@@ -474,15 +721,16 @@ void printStatus() {
 
 void inputs() {
   static unsigned long stoppedAt = 0;
-  bool stop = false, toggle = false;
+  bool stop = false, toggle = false, recal = false;
   while (Serial.available() > 0) {
     switch (Serial.read()) {
       case 's': case 'S': stop = true; break;
       case 'a': case 'A': toggle = true; break;
+      case 'g': case 'G': recal = true; break;
       case 'i': case 'I': streamIR = !streamIR; break;
       case 'v': case 'V': verbose = !verbose; break;
       case 'h': case 'H': case '?':
-        Serial.println("a/swipe toggle, s stop, i stream, v measured RPM/PWM. B black, W white.");
+        Serial.println("a/swipe toggle, s stop, g stop and calibrate, i stream, v measured RPM/PWM. B black, W white.");
         break;
     }
   }
@@ -492,6 +740,7 @@ void inputs() {
     stoppedAt = now;
     return;
   }
+  if (recal) { startCalibration(false); return; }
   if (apdsOk && now - lastGestureCheck >= 20) {
     lastGestureCheck = now;
     if (APDS.gestureAvailable()) {
@@ -509,12 +758,13 @@ void inputs() {
 
 void updateLEDs() {
   bool flash = ledBlink(400);
+  if (!imuOk) { setRGB(flash,false,false); return; }
+  if (!calibrated) { setRGB(flash,flash,false); return; }
   switch (state) {
     case ST_IDLE: setRGB(false, false, ledBlink(1000)); break;
     case ST_COUNTDOWN: setRGB(!black[1] && flash, flash, false); break;
     case ST_FOLLOW: setRGB(false, true, false); break;
-    case ST_CROSS: setRGB(false, true, flash); break;
-    case ST_TURN: setRGB(false, true, true); break;
+    case ST_ADVANCE: case ST_TURN: setRGB(false, true, true); break;
     case ST_SEARCH: setRGB(false, flash, flash); break;
     case ST_GAVE_UP: setRGB(flash, false, flash); break;
     case ST_FAULT: setRGB(flash, false, false); break;
@@ -548,17 +798,17 @@ void setup() {
   if (apdsOk) APDS.setGestureSensitivity(80);
   sampleIR();
   lastSample = lastIR = millis();
-  delayMs = START_DELAY_MS;
-  enter(START_ON_POWER_UP ? ST_COUNTDOWN : ST_IDLE, lastSample);
+  startCalibration(START_ON_POWER_UP);
 }
 
 void loop() {
-  inputs();  // never wait for USB, a turn, or the countdown
+  inputs();
+  updateGyro();
   unsigned long now = millis();
   if (now - lastIR >= IR_MS) {
     lastIR = now;
     sampleIR();
-    lineStep(now, JUNCTION);
+    lineStep(now);
     updateLEDs();
   }
   if (now - lastSample >= SAMPLE_MS) {
@@ -568,7 +818,9 @@ void loop() {
     desiredRPM(l, r);
     controlStep(l, r, elapsed * 0.001f, elapsed);
   }
-  if (streamIR && now - lastPrint >= 100 && Serial) {
+  // Sample the transition more densely for bench comparison.
+  unsigned long printMs = (state == ST_FOLLOW && now-since < 1000) ? 40 : 100;
+  if (streamIR && now - lastPrint >= printMs && Serial) {
     lastPrint = now;
     printStatus();
   }

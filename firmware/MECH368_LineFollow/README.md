@@ -1,34 +1,11 @@
-# MECH 368 three-sensor line follower
+# MECH 368 standalone line follower
 
-Open [MECH368_LineFollow.ino](MECH368_LineFollow.ino) in Arduino IDE. Install Arduino Mbed OS Nano Boards, select **Arduino Nano 33 BLE**, and install **Arduino_APDS9960**. The sketch is self-contained and runs on the car alone. See the [Chinese setup and tuning guide](../../docs/line-tuning.zh-CN.md) and [wiring](../../docs/wiring.md).
+Open [MECH368_LineFollow.ino](MECH368_LineFollow.ino) for the Nano 33 BLE Sense Rev2. Install Arduino_APDS9960 and Arduino_BMI270_BMM150. This sketch runs on the car alone.
 
-The default (`USE_REV4_GEOMETRY = false`) is this car as measured: 44 mm wheels, 80 mm track, 7% trim limit and a 62-degree recovery gate. `true` selects the Rev4 front-drive CAD estimate (45 / 103.47 mm), which is not this build. The track width sets the encoder turn angle, so a wrong value makes every corner over- or under-turn.
+Measure the axle-to-spot distance and set SENSOR_AHEAD_MM (currently 55 mm). Looking forward, left is A2, centre A1 and right A0. Check the three thresholds in that physical order.
 
-The three spots form one row at the front. Looking forward, A0 is 35 mm left of A1 and A2 is 35 mm right. On a centred 50 mm stripe the pattern is **W B W**. Measure the forward distance from the wheel axle to the spots on the floor for the [map replay](../../tests/COURSE.md).
+**Power-up can start the wheels automatically.** Keep the car stationary with the centre sensor over white. Send `s` at 115200 to cancel automatic start. After calibration, a hand turn to the left should increase yaw. Check GYRO_SIGN before driving. Align with the stripe and send `a`. Send `g` to stop and recalibrate, `v` for measured RPM and PWM, or `i` to toggle streaming.
 
-## First run
+The gyro holds heading between corners. IR adds steering near an edge. Encoder speed and gyro yaw give a relative path estimate in fwdMm and leftMm. A marked corner advances the axle, then turns to the previous reference ±90°. Completion requires both a heading error within 3° and stable centre black. Both motors then coast for 50–140 ms and share a 320 ms forward ramp. Heading correction stays active. While turn=LOCKED, neither side probe can steer or request another pivot. Both wheels must advance at least 60 mm, then wood/black/wood must persist for 120 ms before turn=READY. Continuous centre loss for 60 ms while locked stops the car. Drift and slip affect the estimate.
 
-1. Lift the wheels. For stationary readings set `START_ON_POWER_UP = false` or send `s` over USB. The 115200 monitor streams at 10 Hz even while stopped.
-2. Set the three `WHITE_ON` and `BLACK_ON` pairs at the top of the sketch. Values are examples. Each white threshold must be below its black threshold. Between the two, the previous colour persists. There is no calibration sequence.
-3. Check A0, A1 and A2 one at a time. With W B W, both wheel targets should settle near +42.4 RPM. Send `v` to compare measured RPM and signed PWM. Check that both wheels physically turn forward.
-4. With auto-start enabled the centre must stay black for 3 s. A swipe or `a` toggles operation, with a 1 s restart delay. A swipe also cancels countdown. Use `s` for an unconditional stop. `i` toggles streaming and `h` prints help. If the log says `NO_GESTURE`, use serial.
-
-## Behaviour
-
-Every 5 ms the sketch reads three 12-bit channels. While the centre is black, a bounded side correction keeps both wheels moving forward. Four consecutive samples on one side set a pending mark. The mark survives a short white gap. Two centre-white samples trigger a pivot toward the mark. Without a mark the car searches slowly toward the last observed line offset for up to 90 degrees, then sweeps back the other way to 90 degrees past where it lost the line, then stops.
-
-A front spot can cross the same tape edge early in the turn. For a marked corner the default requires at least 64 degrees of encoder yaw and two centre-black samples. Set `MIN_TURN_DEG` to zero to accept the first stable centre black. Search has no angle gate. A marked pivot that has not found the line after `MAX_TURN_DEG` (150) reverses into a search back past its start, so it can never swing round onto the line it came from. Recovery clears the mark and ignores the departing branch until both sides clear. Both sides black during approach overrides any mark. `JUNCTION` selects straight, left or right. A true T has no forward exit, so choose a side there.
-
-Wheel PI runs every 20 ms with the original motor and encoder signs, measured counts per turn (2798 left, 2785 right), and a target speed ramp. Stalls, persistent reverse feedback and unsuccessful turns/searches stop both wheels. Restart explicitly. Green indicates following, cyan turning, flashing cyan search, flashing magenta lost, and flashing red a wheel fault.
-
-## Verification
-
-From the repository root, run the following and the [course replay](../../tests/COURSE.md).
-
-```sh
-arduino-cli compile --fqbn arduino:mbed_nano:nano33ble firmware/MECH368_LineFollow
-g++ -std=c++17 -Itests/stubs tests/states.cpp -o states
-./states
-```
-
-The target build used mbed_nano 4.6.0 and Arduino_APDS9960 1.0.4. Host tests cover state transitions, turn signs, stop inputs and fault handling. Actual optical levels, wheel response, mounting distance and grip still need bench checks.
+See the [Chinese setup and tuning guide](../../docs/line-tuning.zh-CN.md), [wiring](../../docs/wiring.md) and [host tests](../../tests/COURSE.md).

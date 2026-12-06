@@ -1,0 +1,285 @@
+16:07:07.762 L=2907W C=3595B R=2274W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=-0.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:07.861 L=2915W C=3621B R=2260W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=-0.2 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:07.973 L=2922W C=3584B R=2267W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.073 L=2910W C=3573B R=2255W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=-0.0 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.175 L=2910W C=3573B R=2258W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.274 L=2909W C=3592B R=2260W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.374 L=2923W C=3594B R=2244W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.476 L=2924W C=3594B R=2244W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.0 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.578 L=2946W C=3602B R=2269W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.0 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.683 L=2908W C=3583B R=2243W state=COUNTDOWN mark=- rpm=0.0,0.0 yaw=5.3 ref=-180.4 dps=0.0 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:08.728 L=2914W C=3591B R=2254W state=FOLLOW mark=- turn=READY rpm=17.2,17.2 yaw=5.3 ref=5.3 dps=-0.0 err=0.0 fwdMm=0.3 leftMm=-0.0 trim=0.000 bias=0.013 measured=6.8,4.9 pwm=25,76
+16:07:08.770 L=2927W C=3576B R=2248W state=FOLLOW mark=- turn=READY rpm=33.6,33.6 yaw=5.5 ref=5.3 dps=4.0 err=-0.1 fwdMm=1.2 leftMm=0.0 trim=-0.020 bias=0.013 measured=4.1,13.3 pwm=81,46
+16:07:08.813 L=2921W C=3603B R=2260W state=FOLLOW mark=- turn=READY rpm=45.9,40.9 yaw=5.9 ref=5.3 dps=9.5 err=-0.6 fwdMm=2.8 leftMm=0.0 trim=-0.058 bias=0.013 measured=13.9,20.5 pwm=76,61
+16:07:08.859 L=2908W C=3573B R=2249W state=FOLLOW mark=- turn=READY rpm=45.9,40.9 yaw=6.3 ref=5.3 dps=6.9 err=-0.9 fwdMm=5.3 leftMm=0.0 trim=-0.058 bias=0.013 measured=21.4,27.3 pwm=71,56
+16:07:08.901 L=2922W C=3606B R=2232W state=FOLLOW mark=- turn=READY rpm=47.0,39.8 yaw=6.7 ref=5.3 dps=9.3 err=-1.4 fwdMm=8.0 leftMm=0.1 trim=-0.083 bias=0.013 measured=25.5,32.8 pwm=71,50
+16:07:08.942 L=2924W C=3589B R=2254W state=FOLLOW mark=- turn=READY rpm=47.4,39.4 yaw=7.1 ref=5.3 dps=10.4 err=-1.8 fwdMm=9.7 leftMm=0.1 trim=-0.101 bias=0.013 measured=29.8,34.7 pwm=69,48
+16:07:08.984 L=2933W C=3575B R=2237W state=FOLLOW mark=- turn=READY rpm=48.3,38.5 yaw=7.5 ref=5.3 dps=9.5 err=-2.2 fwdMm=14.2 leftMm=0.3 trim=-0.112 bias=0.013 measured=32.7,36.9 pwm=70,45
+16:07:09.032 L=2930W C=3615B R=2255W state=FOLLOW mark=- turn=READY rpm=48.7,38.1 yaw=7.9 ref=5.3 dps=8.7 err=-2.6 fwdMm=17.9 leftMm=0.4 trim=-0.123 bias=0.013 measured=31.3,35.9 pwm=73,45
+16:07:09.075 L=2922W C=3583B R=2265W state=FOLLOW mark=- turn=READY rpm=48.1,38.7 yaw=8.1 ref=5.3 dps=3.7 err=-2.7 fwdMm=21.0 leftMm=0.6 trim=-0.107 bias=0.013 measured=30.6,32.8 pwm=74,49
+16:07:09.121 L=2921W C=3592B R=2300W state=FOLLOW mark=- turn=READY rpm=48.2,38.6 yaw=8.2 ref=5.3 dps=3.3 err=-2.9 fwdMm=24.2 leftMm=0.8 trim=-0.110 bias=0.013 measured=25.0,28.7 pwm=80,53
+16:07:09.164 L=2919W C=3602B R=2271W state=FOLLOW mark=- turn=READY rpm=48.0,38.8 yaw=8.2 ref=5.3 dps=1.9 err=-2.9 fwdMm=26.7 leftMm=0.9 trim=-0.106 bias=0.013 measured=23.5,25.6 pwm=82,56
+16:07:09.206 L=2917W C=3593B R=2282W state=FOLLOW mark=- turn=READY rpm=47.3,39.5 yaw=8.1 ref=5.3 dps=-1.7 err=-2.8 fwdMm=29.1 leftMm=1.0 trim=-0.089 bias=0.013 measured=26.5,22.6 pwm=80,61
+16:07:09.251 L=2917W C=3598B R=2256W state=FOLLOW mark=- turn=READY rpm=46.0,40.8 yaw=7.9 ref=5.3 dps=-6.6 err=-2.5 fwdMm=31.7 leftMm=1.1 trim=-0.061 bias=0.013 measured=29.5,22.4 pwm=77,65
+16:07:09.292 L=2910W C=3593B R=2259W state=FOLLOW mark=- turn=READY rpm=45.3,41.5 yaw=7.5 ref=5.3 dps=-7.9 err=-2.1 fwdMm=34.4 leftMm=1.2 trim=-0.043 bias=0.013 measured=32.2,25.9 pwm=74,64
+16:07:09.336 L=2910W C=3600B R=2243W state=FOLLOW mark=- turn=READY rpm=44.0,42.8 yaw=7.0 ref=5.3 dps=-11.1 err=-1.6 fwdMm=37.4 leftMm=1.3 trim=-0.014 bias=0.013 measured=35.7,26.7 pwm=69,67
+16:07:09.376 L=2905W C=3580B R=2231W state=FOLLOW mark=- turn=READY rpm=43.2,43.6 yaw=6.5 ref=5.3 dps=-11.8 err=-1.1 fwdMm=40.7 leftMm=1.4 trim=0.005 bias=0.013 measured=37.8,31.8 pwm=63,69
+16:07:09.421 L=2894W C=3575B R=2254W state=FOLLOW mark=- turn=READY rpm=43.1,43.7 yaw=6.0 ref=5.3 dps=-8.9 err=-0.7 fwdMm=44.6 leftMm=1.5 trim=0.007 bias=0.013 measured=40.9,35.3 pwm=64,63
+16:07:09.462 L=2888W C=3575B R=2241W state=FOLLOW mark=- turn=READY rpm=43.1,43.7 yaw=5.8 ref=5.3 dps=-6.4 err=-0.5 fwdMm=46.8 leftMm=1.5 trim=0.004 bias=0.013 measured=42.9,37.5 pwm=62,62
+16:07:09.503 L=2881W C=3582B R=2233W state=FOLLOW mark=- turn=READY rpm=42.6,44.2 yaw=5.5 ref=5.3 dps=-7.4 err=-0.2 fwdMm=52.4 leftMm=1.5 trim=0.018 bias=0.013 measured=44.0,39.9 pwm=61,61
+16:07:09.547 L=2862W C=3576B R=2229W state=FOLLOW mark=- turn=READY rpm=42.2,44.6 yaw=5.2 ref=5.3 dps=-7.2 err=0.1 fwdMm=56.4 leftMm=1.5 trim=0.027 bias=0.013 measured=44.9,41.0 pwm=59,61
+16:07:09.587 L=2876W C=3572B R=2226W state=FOLLOW mark=- turn=READY rpm=42.2,44.6 yaw=5.0 ref=5.3 dps=-5.6 err=0.3 fwdMm=58.7 leftMm=1.5 trim=0.028 bias=0.013 measured=42.0,38.6 pwm=62,63
+16:07:09.635 L=2890W C=3595B R=2216W state=FOLLOW mark=- turn=READY rpm=42.0,44.8 yaw=4.8 ref=5.3 dps=-4.7 err=0.5 fwdMm=64.9 leftMm=1.5 trim=0.032 bias=0.013 measured=42.0,40.4 pwm=61,62
+16:07:09.680 L=2893W C=3560B R=2214W state=FOLLOW mark=- turn=READY rpm=42.1,44.7 yaw=4.7 ref=5.3 dps=-3.3 err=0.7 fwdMm=68.8 leftMm=1.5 trim=0.030 bias=0.013 measured=40.8,39.0 pwm=62,64
+16:07:09.784 L=2871W C=3576B R=2207W state=FOLLOW mark=- turn=READY rpm=41.1,45.7 yaw=4.1 ref=5.3 dps=-3.6 err=1.2 fwdMm=77.3 leftMm=1.3 trim=0.050 bias=0.013 measured=41.9,42.1 pwm=60,64
+16:07:09.885 L=2872W C=3599B R=2197W state=FOLLOW mark=- turn=READY rpm=44.1,42.7 yaw=4.9 ref=5.3 dps=9.1 err=0.4 fwdMm=86.4 leftMm=1.2 trim=-0.026 bias=0.013 measured=33.2,42.0 pwm=73,59
+16:07:09.986 L=2854W C=3576B R=2211W state=FOLLOW mark=- turn=READY rpm=45.9,40.9 yaw=5.9 ref=5.3 dps=11.1 err=-0.6 fwdMm=96.6 leftMm=1.1 trim=-0.067 bias=0.013 measured=38.6,47.4 pwm=73,51
+16:07:10.089 L=2864W C=3565B R=2254W state=FOLLOW mark=- turn=READY rpm=46.9,39.9 yaw=6.8 ref=5.3 dps=5.1 err=-1.5 fwdMm=105.7 leftMm=1.3 trim=-0.074 bias=0.013 measured=40.3,39.6 pwm=75,55
+16:07:10.190 L=2856W C=3576B R=2251W state=FOLLOW mark=- turn=READY rpm=45.0,41.8 yaw=6.6 ref=5.3 dps=-3.2 err=-1.2 fwdMm=114.8 leftMm=1.5 trim=-0.033 bias=0.013 measured=39.2,37.5 pwm=73,60
+16:07:10.298 L=2842W C=3602B R=2256W state=FOLLOW mark=- turn=READY rpm=45.2,41.6 yaw=6.5 ref=5.3 dps=-0.3 err=-1.1 fwdMm=124.0 leftMm=1.7 trim=-0.042 bias=0.013 measured=38.6,38.8 pwm=75,59
+16:07:10.401 L=2853W C=3592B R=2268W state=FOLLOW mark=- turn=READY rpm=45.4,41.4 yaw=6.5 ref=5.3 dps=-0.0 err=-1.2 fwdMm=134.5 leftMm=1.9 trim=-0.044 bias=0.013 measured=43.8,43.1 pwm=72,55
+16:07:10.501 L=2851W C=3587B R=2283W state=FOLLOW mark=- turn=READY rpm=44.7,42.1 yaw=6.3 ref=5.3 dps=-1.6 err=-1.0 fwdMm=144.6 leftMm=2.1 trim=-0.032 bias=0.013 measured=44.0,43.1 pwm=71,57
+16:07:10.605 L=2854W C=3604B R=2299W state=FOLLOW mark=- turn=READY rpm=44.8,42.0 yaw=6.2 ref=5.3 dps=-1.8 err=-0.9 fwdMm=154.0 leftMm=2.3 trim=-0.029 bias=0.013 measured=43.8,42.2 pwm=72,57
+16:07:10.712 L=2858W C=3596B R=2302W state=FOLLOW mark=- turn=READY rpm=45.0,41.8 yaw=6.1 ref=5.3 dps=0.8 err=-0.8 fwdMm=163.2 leftMm=2.4 trim=-0.037 bias=0.013 measured=34.3,37.7 pwm=80,61
+16:07:10.812 L=2822W C=3581B R=2259W state=FOLLOW mark=- turn=READY rpm=43.3,43.5 yaw=5.8 ref=5.3 dps=-6.1 err=-0.4 fwdMm=172.7 leftMm=2.5 trim=0.002 bias=0.013 measured=39.8,32.8 pwm=71,74
+16:07:10.914 L=2809W C=3590B R=2232W state=FOLLOW mark=- turn=READY rpm=41.0,45.9 yaw=4.6 ref=5.3 dps=-10.5 err=0.7 fwdMm=180.3 leftMm=2.5 trim=0.058 bias=0.013 measured=45.7,38.4 pwm=66,71
+16:07:11.014 L=2810W C=3591B R=2211W state=FOLLOW mark=- turn=READY rpm=39.6,47.2 yaw=3.6 ref=5.3 dps=-8.9 err=1.7 fwdMm=191.2 leftMm=2.3 trim=0.085 bias=0.013 measured=49.0,43.1 pwm=59,70
+16:07:11.114 L=2808W C=3584B R=2192W state=FOLLOW mark=- turn=READY rpm=39.6,47.2 yaw=3.0 ref=5.3 dps=-4.3 err=2.3 fwdMm=201.8 leftMm=2.0 trim=0.087 bias=0.013 measured=46.0,46.2 pwm=61,68
+16:07:11.214 L=2822W C=3597B R=2218W state=FOLLOW mark=- turn=READY rpm=38.6,48.2 yaw=2.6 ref=5.3 dps=-4.7 err=2.7 fwdMm=212.4 leftMm=1.5 trim=0.104 bias=0.013 measured=49.4,45.9 pwm=55,70
+16:07:11.315 L=2833W C=3591B R=2217W state=FOLLOW mark=- turn=READY rpm=40.9,45.9 yaw=3.0 ref=5.3 dps=7.1 err=2.3 fwdMm=222.6 leftMm=1.0 trim=0.045 bias=0.013 measured=37.3,47.8 pwm=68,65
+16:07:11.415 L=2850W C=3600B R=2265W state=FOLLOW mark=- turn=READY rpm=44.5,42.3 yaw=4.5 ref=5.3 dps=16.6 err=0.8 fwdMm=232.9 leftMm=0.7 trim=-0.042 bias=0.013 measured=38.2,50.6 pwm=75,55
+16:07:11.516 L=2839W C=3585B R=2311W state=FOLLOW mark=- turn=READY rpm=46.9,39.9 yaw=6.1 ref=5.3 dps=10.9 err=-0.7 fwdMm=242.8 leftMm=0.7 trim=-0.071 bias=0.013 measured=42.0,44.0 pwm=77,55
+16:07:11.617 L=2832W C=3604B R=2333W state=FOLLOW mark=- turn=READY rpm=43.9,42.9 yaw=5.8 ref=5.3 dps=-2.9 err=-0.5 fwdMm=252.3 leftMm=0.8 trim=-0.008 bias=0.013 measured=41.0,39.3 pwm=73,65
+16:07:11.721 L=2842W C=3597B R=2333W state=FOLLOW mark=- turn=READY rpm=44.4,42.4 yaw=5.8 ref=5.3 dps=0.9 err=-0.5 fwdMm=261.8 leftMm=0.9 trim=-0.024 bias=0.013 measured=41.0,43.1 pwm=74,61
+16:07:11.829 L=2857W C=3586B R=2354W state=FOLLOW mark=- turn=READY rpm=45.0,41.8 yaw=6.1 ref=5.3 dps=1.8 err=-0.8 fwdMm=274.8 leftMm=1.0 trim=-0.036 bias=0.013 measured=45.0,46.3 pwm=72,57
+16:07:11.932 L=2882W C=3586B R=2449W state=FOLLOW mark=- turn=READY rpm=46.2,40.6 yaw=6.4 ref=5.3 dps=6.2 err=-1.1 fwdMm=285.3 leftMm=1.2 trim=-0.065 bias=0.013 measured=41.8,47.4 pwm=78,53
+16:07:12.040 L=2860W C=3567B R=2670W state=FOLLOW mark=- turn=READY rpm=47.5,39.4 yaw=7.2 ref=5.3 dps=9.1 err=-1.9 fwdMm=294.8 leftMm=1.4 trim=-0.105 bias=0.013 measured=39.5,48.3 pwm=82,49
+16:07:12.140 L=2867W C=3560B R=2908W state=FOLLOW mark=- turn=READY rpm=48.8,38.0 yaw=8.1 ref=5.3 dps=6.0 err=-2.8 fwdMm=304.0 leftMm=1.8 trim=-0.121 bias=0.013 measured=34.7,35.9 pwm=91,56
+16:07:12.242 L=2825W C=3576B R=2870W state=FOLLOW mark=- turn=READY rpm=47.4,39.4 yaw=7.9 ref=5.3 dps=-4.7 err=-2.6 fwdMm=312.0 leftMm=2.1 trim=-0.075 bias=0.013 measured=40.7,35.5 pwm=85,59
+16:07:12.352 L=2842W C=3554B R=2713W state=FOLLOW mark=- turn=READY rpm=43.4,43.5 yaw=6.6 ref=5.3 dps=-12.9 err=-1.3 fwdMm=324.9 leftMm=2.6 trim=0.001 bias=0.013 measured=51.7,41.1 pwm=62,68
+16:07:12.454 L=2815W C=3576B R=2573W state=FOLLOW mark=- turn=READY rpm=42.3,44.6 yaw=5.4 ref=5.3 dps=-9.0 err=-0.1 fwdMm=334.1 leftMm=2.7 trim=0.024 bias=0.013 measured=50.3,45.9 pwm=66,61
+16:07:12.563 L=2799W C=3606B R=2423W state=FOLLOW mark=- turn=READY rpm=40.8,46.0 yaw=4.6 ref=5.3 dps=-10.9 err=0.8 fwdMm=347.8 leftMm=2.7 trim=0.060 bias=0.013 measured=51.1,44.1 pwm=62,65
+16:07:12.673 L=2838W C=3574B R=2386W state=FOLLOW mark=- turn=READY rpm=40.8,46.0 yaw=3.7 ref=5.3 dps=-4.0 err=1.6 fwdMm=359.3 leftMm=2.4 trim=0.061 bias=0.013 measured=43.9,48.0 pwm=66,62
+16:07:12.773 L=2833W C=3580B R=2504W state=FOLLOW mark=- turn=READY rpm=44.0,42.8 yaw=4.5 ref=5.3 dps=9.7 err=0.8 fwdMm=368.0 leftMm=2.2 trim=-0.020 bias=0.013 measured=40.1,49.6 pwm=75,54
+16:07:12.875 L=2839W C=3560B R=2759W state=FOLLOW mark=- turn=READY rpm=47.0,39.8 yaw=6.0 ref=5.3 dps=12.7 err=-0.7 fwdMm=378.1 leftMm=2.2 trim=-0.081 bias=0.013 measured=41.0,45.0 pwm=81,52
+16:07:12.979 L=2813W C=3578B R=2847W state=FOLLOW mark=- turn=READY rpm=45.5,41.3 yaw=6.3 ref=5.3 dps=2.0 err=-1.0 fwdMm=389.6 leftMm=2.3 trim=-0.048 bias=0.013 measured=38.8,40.0 pwm=81,58
+16:07:13.085 L=2808W C=3556B R=2916W state=FOLLOW mark=- turn=READY rpm=45.8,41.0 yaw=6.5 ref=5.3 dps=2.0 err=-1.2 fwdMm=398.1 leftMm=2.5 trim=-0.056 bias=0.013 measured=42.0,42.2 pwm=80,56
+16:07:13.189 L=2811W C=3551B R=2987W state=FOLLOW mark=- turn=READY rpm=45.7,41.2 yaw=6.6 ref=5.3 dps=0.1 err=-1.3 fwdMm=408.9 leftMm=2.7 trim=-0.051 bias=0.013 measured=48.5,46.8 pwm=74,52
+16:07:13.296 L=2824W C=3551B R=3054W state=FOLLOW mark=- turn=READY rpm=45.2,41.6 yaw=6.4 ref=5.3 dps=0.3 err=-1.1 fwdMm=420.3 leftMm=3.0 trim=-0.047 bias=0.013 measured=45.6,46.7 pwm=76,52
+16:07:13.398 L=2803W C=3571B R=3149B state=FOLLOW mark=R turn=READY rpm=47.9,39.0 yaw=6.4 ref=5.3 dps=-1.3 err=-1.1 fwdMm=430.4 leftMm=3.2 trim=-0.107 bias=0.013 measured=42.9,41.2 pwm=83,51
+16:07:13.498 L=2820W C=3570B R=3041W state=FOLLOW mark=R turn=READY rpm=47.9,38.9 yaw=5.8 ref=5.3 dps=-7.6 err=-0.4 fwdMm=439.2 leftMm=3.3 trim=-0.096 bias=0.013 measured=37.8,29.8 pwm=89,61
+16:07:13.598 L=2796W C=3595B R=2688W state=FOLLOW mark=- turn=READY rpm=43.9,43.0 yaw=4.2 ref=5.3 dps=-17.6 err=1.1 fwdMm=447.0 leftMm=3.3 trim=0.005 bias=0.013 measured=44.8,29.0 pwm=77,71
+16:07:13.699 L=2781W C=3584B R=2371W state=FOLLOW mark=- turn=READY rpm=40.3,46.5 yaw=2.4 ref=5.3 dps=-17.3 err=3.0 fwdMm=456.5 leftMm=3.0 trim=0.075 bias=0.013 measured=50.3,39.3 pwm=65,70
+16:07:13.823 L=2796W C=3583B R=2970W state=FOLLOW mark=- turn=READY rpm=39.4,47.4 yaw=1.2 ref=5.3 dps=-9.9 err=4.1 fwdMm=466.9 leftMm=2.4 trim=0.092 bias=0.013 measured=46.1,45.2 pwm=65,68
+16:07:13.900 L=2776W C=3595B R=3575B state=FOLLOW mark=R turn=READY rpm=43.3,43.5 yaw=1.2 ref=5.3 dps=-0.4 err=4.2 fwdMm=478.9 leftMm=1.5 trim=0.000 bias=0.013 measured=48.0,47.2 pwm=70,58
+16:07:14.001 L=2758W C=3590B R=3612B state=FOLLOW mark=R turn=READY rpm=42.4,44.4 yaw=0.5 ref=5.3 dps=-6.8 err=4.8 fwdMm=489.0 leftMm=0.7 trim=0.025 bias=0.013 measured=47.2,42.0 pwm=68,64
+16:07:14.102 L=2753W C=3526B R=3612B state=FOLLOW mark=R turn=READY rpm=43.1,43.7 yaw=0.2 ref=5.3 dps=-0.1 err=5.1 fwdMm=499.9 leftMm=-0.2 trim=-0.001 bias=0.013 measured=44.0,46.3 pwm=71,59
+16:07:14.204 L=2759W C=2830W R=3471B state=ADVANCE mark=- rpm=43.4,43.4 yaw=1.1 ref=-84.7 dps=9.3 trim=0.104 bias=0.013 measured=38.6,46.3 pwm=82,53
+16:07:14.311 L=2738W C=2429W R=2137W state=ADVANCE mark=- rpm=38.9,47.9 yaw=1.7 ref=-84.7 dps=4.7 trim=0.103 bias=0.013 measured=42.0,44.8 pwm=66,68
+16:07:14.413 L=2722W C=2379W R=2068W state=TURN_R mark=- rpm=32.3,38.5 deg=-0.1 yaw=2.5 ref=-84.7 dps=8.1 trim=0.000 bias=0.013 encDeg=-0.2 measured=37.5,43.1 pwm=58,53
+16:07:14.513 L=2725W C=2374W R=2039W state=TURN_R mark=- rpm=21.7,3.7 deg=-1.2 yaw=3.5 ref=-84.7 dps=11.6 trim=0.000 bias=0.013 encDeg=-1.3 measured=30.9,34.5 pwm=43,0
+16:07:14.613 L=2723W C=2373W R=2043W state=TURN_R mark=- rpm=21.7,-21.7 deg=-1.8 yaw=4.1 ref=-84.7 dps=0.8 trim=0.000 bias=0.013 encDeg=-0.0 measured=17.2,4.3 pwm=53,-75
+16:07:14.713 L=2677W C=2417W R=2108W state=TURN_R mark=- rpm=21.7,-21.7 deg=1.6 yaw=0.8 ref=-84.7 dps=-37.4 trim=0.000 bias=0.013 encDeg=4.3 measured=15.4,-11.2 pwm=56,-35
+16:07:14.814 L=2653W C=2440W R=2139W state=TURN_R mark=- rpm=21.7,-21.7 deg=5.4 yaw=-3.0 ref=-84.7 dps=-38.8 trim=0.000 bias=0.013 encDeg=8.8 measured=16.1,-11.8 pwm=56,-36
+16:07:14.914 L=2618W C=2457W R=2148W state=TURN_R mark=- rpm=21.7,-21.7 deg=9.4 yaw=-7.0 ref=-84.7 dps=-42.3 trim=0.000 bias=0.013 encDeg=13.5 measured=16.3,-13.3 pwm=57,-36
+16:07:15.018 L=2605W C=2484W R=2160W state=TURN_R mark=- rpm=21.7,-21.7 deg=13.9 yaw=-11.5 ref=-84.7 dps=-45.0 trim=0.000 bias=0.013 encDeg=18.9 measured=17.4,-14.4 pwm=57,-37
+16:07:15.120 L=2558W C=2458W R=2164W state=TURN_R mark=- rpm=21.7,-21.7 deg=18.9 yaw=-16.5 ref=-84.7 dps=-50.9 trim=0.000 bias=0.013 encDeg=24.8 measured=18.4,-15.4 pwm=56,-37
+16:07:15.227 L=2544W C=2473W R=2212W state=TURN_R mark=- rpm=21.7,-21.7 deg=24.1 yaw=-21.7 ref=-84.7 dps=-47.5 trim=0.000 bias=0.013 encDeg=30.6 measured=16.1,-14.0 pwm=59,-39
+16:07:15.327 L=2532W C=2469W R=2312W state=TURN_R mark=- rpm=21.7,-21.7 deg=28.4 yaw=-26.0 ref=-84.7 dps=-42.5 trim=0.000 bias=0.013 encDeg=35.3 measured=12.3,-15.4 pwm=63,-38
+16:07:15.431 L=2517W C=2469W R=3057W state=TURN_R mark=- rpm=21.7,-21.7 deg=32.8 yaw=-30.4 ref=-84.7 dps=-44.0 trim=0.000 bias=0.013 encDeg=40.6 measured=15.3,-16.4 pwm=62,-39
+16:07:15.538 L=2472W C=2462W R=3541B state=TURN_R mark=- rpm=21.7,-21.7 deg=37.6 yaw=-35.2 ref=-84.7 dps=-47.5 trim=0.000 bias=0.013 encDeg=46.5 measured=20.4,-18.3 pwm=59,-38
+16:07:15.638 L=2441W C=2470W R=3621B state=TURN_R mark=- rpm=21.7,-21.7 deg=43.2 yaw=-40.8 ref=-84.7 dps=-58.5 trim=0.000 bias=0.013 encDeg=53.5 measured=25.7,-20.5 pwm=54,-37
+16:07:15.740 L=2422W C=2505W R=3622B state=TURN_R mark=- rpm=21.7,-21.7 deg=49.4 yaw=-47.0 ref=-84.7 dps=-62.0 trim=0.000 bias=0.013 encDeg=60.9 measured=23.6,-20.5 pwm=56,-37
+16:07:15.843 L=2371W C=2581W R=3628B state=TURN_R mark=- rpm=21.3,-21.3 deg=56.3 yaw=-53.9 ref=-84.7 dps=-69.7 trim=0.000 bias=0.013 encDeg=69.3 measured=28.6,-21.5 pwm=50,-36
+16:07:15.943 L=2354W C=2916W R=3619B state=TURN_R mark=- rpm=17.0,-17.0 deg=63.3 yaw=-60.9 ref=-84.7 dps=-66.7 trim=0.000 bias=0.013 encDeg=77.0 measured=24.5,-19.5 pwm=44,-29
+16:07:16.046 L=2339W C=3464B R=3588B state=TURN_R mark=- rpm=13.1,-13.1 deg=68.9 yaw=-66.5 ref=-84.7 dps=-52.7 trim=0.000 bias=0.013 encDeg=83.0 measured=23.3,-11.2 pwm=37,-29
+16:07:16.152 L=2344W C=3558B R=3424B state=TURN_R mark=- rpm=10.0,-10.0 deg=73.3 yaw=-70.9 ref=-84.7 dps=-39.6 trim=0.000 bias=0.013 encDeg=87.8 measured=16.8,-8.4 pwm=35,-26
+16:07:16.253 L=2330W C=3580B R=2987W state=TURN_R mark=- rpm=8.2,-8.2 deg=76.6 yaw=-74.2 ref=-84.7 dps=-30.8 trim=0.000 bias=0.013 encDeg=91.6 measured=14.3,-3.1 pwm=33,-75
+16:07:16.356 L=2312W C=3615B R=2709W state=TURN_R mark=- rpm=8.2,-8.2 deg=80.1 yaw=-77.8 ref=-84.7 dps=-34.3 trim=0.000 bias=0.013 encDeg=95.4 measured=11.2,-5.1 pwm=34,-25
+16:07:16.456 L=2316W C=3631B R=2679W state=TURN_R mark=- rpm=8.2,-8.2 deg=82.6 yaw=-80.2 ref=-84.7 dps=-26.5 trim=0.000 bias=0.013 encDeg=98.2 measured=9.6,-6.5 pwm=35,-24
+16:07:16.556 L=2325W C=3637B R=2671W state=TURN_R mark=- rpm=8.2,-8.2 deg=85.1 yaw=-82.8 ref=-84.7 dps=-27.2 trim=0.000 bias=0.013 encDeg=100.8 measured=8.2,-7.2 pwm=36,-24
+16:07:16.571 # Corner measured=-85.6 requested=-87.0 error=1.45
+16:07:16.599 L=2328W C=3648B R=2669W state=FOLLOW mark=- turn=LOCKED minMm=0.0 exit=coast rpm=0.0,0.0 yaw=-83.5 ref=-84.7 dps=-19.7 err=-1.1 fwdMm=0.3 leftMm=0.0 trim=0.042 bias=0.013 measured=5.1,1.0 pwm=0,0
+16:07:16.641 L=2341W C=3622B R=2663W state=FOLLOW mark=- turn=LOCKED minMm=0.0 exit=coast rpm=0.0,0.0 yaw=-84.0 ref=-84.7 dps=-9.0 err=-0.7 fwdMm=0.3 leftMm=0.0 trim=0.012 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:16.687 L=2323W C=3624B R=2648W state=FOLLOW mark=- turn=LOCKED minMm=0.0 exit=ramp rpm=3.3,3.2 yaw=-83.9 ref=-84.7 dps=-2.3 err=-0.8 fwdMm=0.3 leftMm=0.0 trim=-0.017 bias=0.013 measured=0.0,0.0 pwm=75,75
+16:07:16.727 L=2309W C=3650B R=2651W state=FOLLOW mark=- turn=LOCKED minMm=0.8 exit=ramp rpm=6.5,6.2 yaw=-83.9 ref=-84.7 dps=-0.8 err=-0.8 fwdMm=0.6 leftMm=0.0 trim=-0.023 bias=0.013 measured=6.5,6.6 pwm=7,6
+16:07:16.768 L=2335W C=3633B R=2659W state=FOLLOW mark=- turn=LOCKED minMm=1.1 exit=ramp rpm=14.1,14.4 yaw=-84.2 ref=-84.7 dps=-6.4 err=-0.5 fwdMm=1.3 leftMm=0.0 trim=0.010 bias=0.013 measured=6.4,0.0 pwm=17,79
+16:07:16.809 L=2319W C=3625B R=2669W state=FOLLOW mark=- turn=LOCKED minMm=1.6 exit=ramp rpm=17.8,17.5 yaw=-84.2 ref=-84.7 dps=-0.1 err=-0.5 fwdMm=1.8 leftMm=0.0 trim=-0.016 bias=0.013 measured=9.4,7.8 pwm=25,27
+16:07:16.854 L=2303W C=3629B R=2671W state=FOLLOW mark=- turn=LOCKED minMm=2.1 exit=ramp rpm=27.4,24.9 yaw=-83.9 ref=-84.7 dps=5.8 err=-0.7 fwdMm=2.5 leftMm=0.0 trim=-0.048 bias=0.013 measured=7.5,8.4 pwm=47,41
+16:07:16.902 L=2310W C=3625B R=2662W state=FOLLOW mark=- turn=LOCKED minMm=2.8 exit=ramp rpm=33.2,30.6 yaw=-83.7 ref=-84.7 dps=2.4 err=-0.9 fwdMm=3.2 leftMm=0.0 trim=-0.041 bias=0.013 measured=7.1,6.2 pwm=59,54
+16:07:16.940 L=2321W C=3617B R=2641W state=FOLLOW mark=- turn=LOCKED minMm=4.0 exit=ramp rpm=38.3,36.9 yaw=-83.9 ref=-84.7 dps=-1.8 err=-0.8 fwdMm=4.2 leftMm=0.1 trim=-0.018 bias=0.013 measured=12.3,10.3 pwm=65,64
+16:07:16.980 L=2317W C=3632B R=2656W state=FOLLOW mark=- turn=LOCKED minMm=5.4 exit=ramp rpm=41.5,40.1 yaw=-84.0 ref=-84.7 dps=-1.5 err=-0.7 fwdMm=5.0 leftMm=0.1 trim=-0.017 bias=0.013 measured=14.9,12.2 pwm=70,69
+16:07:17.022 L=2321W C=3634B R=2650W state=FOLLOW mark=- turn=LOCKED minMm=7.3 rpm=44.0,42.9 yaw=-84.1 ref=-84.7 dps=-1.8 err=-0.6 fwdMm=7.6 leftMm=0.1 trim=-0.013 bias=0.013 measured=20.5,22.5 pwm=72,68
+16:07:17.067 L=2334W C=3620B R=2641W state=FOLLOW mark=- turn=LOCKED minMm=9.8 rpm=45.5,41.3 yaw=-83.8 ref=-84.7 dps=5.0 err=-0.8 fwdMm=10.4 leftMm=0.1 trim=-0.048 bias=0.013 measured=24.2,32.8 pwm=73,58
+16:07:17.109 L=2335W C=3638B R=2648W state=FOLLOW mark=- turn=LOCKED minMm=12.6 rpm=46.1,40.7 yaw=-83.5 ref=-84.7 dps=6.1 err=-1.1 fwdMm=13.5 leftMm=0.2 trim=-0.062 bias=0.013 measured=31.7,35.9 pwm=70,54
+16:07:17.150 L=2341W C=3640B R=2644W state=FOLLOW mark=- turn=LOCKED minMm=15.4 rpm=46.9,39.9 yaw=-83.2 ref=-84.7 dps=8.1 err=-1.5 fwdMm=15.3 leftMm=0.2 trim=-0.083 bias=0.013 measured=28.9,36.5 pwm=74,53
+16:07:17.192 L=2335W C=3635B R=2620W state=FOLLOW mark=- turn=LOCKED minMm=18.3 rpm=47.8,39.0 yaw=-82.8 ref=-84.7 dps=9.6 err=-1.9 fwdMm=19.9 leftMm=0.4 trim=-0.102 bias=0.013 measured=30.0,39.9 pwm=76,48
+16:07:17.233 L=2332W C=3621B R=2618W state=FOLLOW mark=- turn=LOCKED minMm=21.1 rpm=48.5,38.3 yaw=-82.4 ref=-84.7 dps=10.1 err=-2.3 fwdMm=23.1 leftMm=0.5 trim=-0.117 bias=0.013 measured=28.9,37.7 pwm=80,49
+16:07:17.276 L=2336W C=3638B R=2599W state=FOLLOW mark=- turn=LOCKED minMm=24.3 rpm=49.4,37.4 yaw=-81.9 ref=-84.7 dps=11.4 err=-2.8 fwdMm=26.7 leftMm=0.6 trim=-0.139 bias=0.013 measured=35.7,41.0 pwm=77,44
+16:07:17.321 L=2332W C=3603B R=2574W state=FOLLOW mark=- turn=LOCKED minMm=28.1 rpm=49.6,37.2 yaw=-81.5 ref=-84.7 dps=8.7 err=-3.2 fwdMm=30.5 leftMm=0.8 trim=-0.143 bias=0.013 measured=38.8,39.0 pwm=76,46
+16:07:17.362 L=2341W C=3645B R=2583W state=FOLLOW mark=- turn=LOCKED minMm=31.7 rpm=49.2,37.6 yaw=-81.4 ref=-84.7 dps=3.3 err=-3.3 fwdMm=32.6 leftMm=1.0 trim=-0.125 bias=0.013 measured=37.5,35.9 pwm=76,49
+16:07:17.406 L=2341W C=3625B R=2634W state=FOLLOW mark=- turn=LOCKED minMm=35.5 rpm=47.6,39.2 yaw=-81.6 ref=-84.7 dps=-2.3 err=-3.1 fwdMm=37.7 leftMm=1.2 trim=-0.096 bias=0.013 measured=37.3,33.7 pwm=75,54
+16:07:17.449 L=2360W C=3641B R=2640W state=FOLLOW mark=- turn=LOCKED minMm=38.6 rpm=46.6,40.2 yaw=-81.9 ref=-84.7 dps=-5.3 err=-2.8 fwdMm=40.5 leftMm=1.4 trim=-0.074 bias=0.013 measured=27.6,24.6 pwm=82,64
+16:07:17.491 L=2368W C=3622B R=2623W state=FOLLOW mark=- turn=LOCKED minMm=41.8 rpm=46.2,40.6 yaw=-82.2 ref=-84.7 dps=-7.8 err=-2.5 fwdMm=42.2 leftMm=1.5 trim=-0.053 bias=0.013 measured=31.3,28.7 pwm=78,62
+16:07:17.532 L=2355W C=3640B R=2628W state=FOLLOW mark=- turn=LOCKED minMm=44.9 rpm=46.3,40.6 yaw=-82.4 ref=-84.7 dps=-4.5 err=-2.3 fwdMm=45.2 leftMm=1.6 trim=-0.062 bias=0.013 measured=32.2,29.8 pwm=79,62
+16:07:17.573 L=2354W C=3629B R=2623W state=FOLLOW mark=- turn=LOCKED minMm=48.2 rpm=46.2,40.7 yaw=-82.5 ref=-84.7 dps=-1.8 err=-2.2 fwdMm=48.3 leftMm=1.7 trim=-0.070 bias=0.013 measured=34.5,33.1 pwm=77,59
+16:07:17.679 L=2385W C=3629B R=2599W state=FOLLOW mark=- turn=LOCKED minMm=57.4 rpm=47.8,39.0 yaw=-82.2 ref=-84.7 dps=3.7 err=-2.4 fwdMm=59.3 leftMm=2.2 trim=-0.101 bias=0.013 measured=38.8,42.1 pwm=78,49
+16:07:17.785 L=2367W C=3639B R=2629W state=FOLLOW mark=- turn=LOCKED minMm=67.1 rpm=48.4,38.4 yaw=-81.8 ref=-84.7 dps=3.5 err=-2.9 fwdMm=69.2 leftMm=2.6 trim=-0.115 bias=0.013 measured=38.8,41.0 pwm=81,49
+16:07:17.823 # Ready for a new corner
+16:07:17.888 L=2325W C=3631B R=2626W state=FOLLOW mark=- turn=READY rpm=48.6,38.2 yaw=-81.6 ref=-84.7 dps=2.1 err=-3.1 fwdMm=77.4 leftMm=3.0 trim=-0.119 bias=0.013 measured=40.9,41.1 pwm=81,48
+16:07:17.992 L=2352W C=3620B R=2629W state=FOLLOW mark=- turn=READY rpm=48.6,38.2 yaw=-81.4 ref=-84.7 dps=1.5 err=-3.3 fwdMm=86.7 leftMm=3.6 trim=-0.124 bias=0.013 measured=34.7,38.0 pwm=87,50
+16:07:18.097 L=2327W C=3618B R=2614W state=FOLLOW mark=- turn=READY rpm=47.7,39.1 yaw=-81.5 ref=-84.7 dps=-4.0 err=-3.2 fwdMm=96.4 leftMm=4.1 trim=-0.100 bias=0.013 measured=42.9,31.8 pwm=81,58
+16:07:18.197 L=2307W C=3634B R=2607W state=FOLLOW mark=- turn=READY rpm=43.8,43.0 yaw=-83.1 ref=-84.7 dps=-16.0 err=-1.6 fwdMm=104.1 leftMm=4.5 trim=-0.002 bias=0.013 measured=44.9,33.9 pwm=73,64
+16:07:18.298 L=2286W C=3657B R=2594W state=FOLLOW mark=- turn=READY rpm=42.9,43.9 yaw=-84.2 ref=-84.7 dps=-9.4 err=-0.5 fwdMm=113.5 leftMm=4.6 trim=0.010 bias=0.013 measured=47.0,42.1 pwm=69,60
+16:07:18.398 L=2302W C=3648B R=2592W state=FOLLOW mark=- turn=READY rpm=43.3,43.5 yaw=-84.7 ref=-84.7 dps=-3.4 err=0.0 fwdMm=124.6 leftMm=4.7 trim=0.001 bias=0.013 measured=46.0,45.1 pwm=70,56
+16:07:18.498 L=2273W C=3650B R=2586W state=FOLLOW mark=- turn=READY rpm=42.6,44.2 yaw=-85.1 ref=-84.7 dps=-6.0 err=0.4 fwdMm=135.3 leftMm=4.7 trim=0.026 bias=0.013 measured=50.3,45.9 pwm=65,57
+16:07:18.599 L=2313W C=3662B R=2605W state=FOLLOW mark=- turn=READY rpm=42.6,44.2 yaw=-85.4 ref=-84.7 dps=-0.4 err=0.7 fwdMm=145.5 leftMm=4.6 trim=0.012 bias=0.013 measured=40.8,45.1 pwm=72,57
+16:07:18.702 L=2313W C=3650B R=2582W state=FOLLOW mark=- turn=READY rpm=45.3,41.5 yaw=-84.6 ref=-84.7 dps=8.1 err=-0.1 fwdMm=155.7 leftMm=4.5 trim=-0.049 bias=0.013 measured=38.2,47.8 pwm=79,50
+16:07:18.810 L=2313W C=3643B R=2587W state=FOLLOW mark=- turn=READY rpm=47.2,39.6 yaw=-83.4 ref=-84.7 dps=11.4 err=-1.3 fwdMm=166.3 leftMm=4.6 trim=-0.101 bias=0.013 measured=40.7,46.3 pwm=82,46
+16:07:18.910 L=2315W C=3628B R=2602W state=FOLLOW mark=- turn=READY rpm=47.1,39.7 yaw=-83.0 ref=-84.7 dps=2.1 err=-1.7 fwdMm=176.3 leftMm=4.8 trim=-0.078 bias=0.013 measured=39.7,38.8 pwm=83,52
+16:07:19.014 L=2277W C=3646B R=2610W state=FOLLOW mark=- turn=READY rpm=45.9,40.9 yaw=-83.1 ref=-84.7 dps=-1.7 err=-1.5 fwdMm=186.0 leftMm=5.1 trim=-0.059 bias=0.013 measured=43.8,41.2 pwm=79,52
+16:07:19.122 L=2296W C=3654B R=2690W state=FOLLOW mark=- turn=READY rpm=46.1,40.7 yaw=-83.2 ref=-84.7 dps=-0.7 err=-1.4 fwdMm=196.8 leftMm=5.4 trim=-0.060 bias=0.013 measured=42.9,43.9 pwm=80,50
+16:07:19.223 L=2292W C=3641B R=3656B state=FOLLOW mark=R turn=READY rpm=48.8,38.0 yaw=-83.1 ref=-84.7 dps=0.4 err=-1.5 fwdMm=207.1 leftMm=5.7 trim=-0.144 bias=0.013 measured=43.9,41.0 pwm=85,46
+16:07:19.329 L=2296W C=3645B R=3699B state=FOLLOW mark=R turn=READY rpm=51.0,35.8 yaw=-83.5 ref=-84.7 dps=-3.9 err=-1.2 fwdMm=217.4 leftMm=5.9 trim=-0.174 bias=0.013 measured=44.0,42.0 pwm=90,41
+16:07:19.434 L=2294W C=3636B R=3692B state=FOLLOW mark=R turn=READY rpm=51.2,35.6 yaw=-83.9 ref=-84.7 dps=-3.2 err=-0.8 fwdMm=226.9 leftMm=6.1 trim=-0.183 bias=0.013 measured=39.7,36.6 pwm=95,44
+16:07:19.537 L=2284W C=3565B R=3680B state=FOLLOW mark=R turn=READY rpm=47.1,39.8 yaw=-85.5 ref=-84.7 dps=-20.8 err=0.8 fwdMm=236.6 leftMm=6.2 trim=-0.065 bias=0.013 measured=50.0,30.8 pwm=80,57
+16:07:19.645 L=2285W C=2997W R=3660B state=ADVANCE mark=- rpm=34.6,52.2 yaw=-88.2 ref=-174.7 dps=-21.4 trim=0.203 bias=0.013 measured=50.4,40.9 pwm=56,73
+16:07:19.744 L=2255W C=2619W R=2649W state=ADVANCE mark=- rpm=36.0,50.8 yaw=-88.9 ref=-174.7 dps=-2.5 trim=0.151 bias=0.013 measured=42.9,46.3 pwm=63,67
+16:07:19.856 L=2249W C=2585W R=2548W state=TURN_R mark=- rpm=21.7,31.7 deg=-0.0 yaw=-88.5 ref=-174.7 dps=1.9 trim=0.000 bias=0.013 encDeg=-0.3 measured=46.1,49.6 pwm=33,30
+16:07:19.957 L=2232W C=2568W R=2554W state=TURN_R mark=- rpm=21.7,0.0 deg=-0.5 yaw=-88.1 ref=-174.7 dps=2.9 trim=0.000 bias=0.013 encDeg=-0.3 measured=28.3,28.4 pwm=45,0
+16:07:20.064 L=2235W C=2586W R=2576W state=TURN_R mark=- rpm=21.7,-21.7 deg=0.5 yaw=-89.1 ref=-174.7 dps=-14.1 trim=0.000 bias=0.013 encDeg=2.8 measured=17.3,-9.1 pwm=54,-36
+16:07:20.167 L=2257W C=2611W R=2592W state=TURN_R mark=- rpm=21.7,-21.7 deg=3.8 yaw=-92.4 ref=-174.7 dps=-27.3 trim=0.000 bias=0.013 encDeg=6.3 measured=11.8,-9.7 pwm=60,-38
+16:07:20.271 L=2263W C=2605W R=2619W state=TURN_R mark=- rpm=21.7,-21.7 deg=6.6 yaw=-95.2 ref=-174.7 dps=-24.6 trim=0.000 bias=0.013 encDeg=9.4 measured=13.9,-5.4 pwm=59,-44
+16:07:20.378 L=2270W C=2647W R=2669W state=TURN_R mark=- rpm=21.7,-21.7 deg=9.5 yaw=-98.1 ref=-174.7 dps=-29.7 trim=0.000 bias=0.013 encDeg=12.9 measured=11.8,-8.6 pwm=62,-43
+16:07:20.478 L=2296W C=2650W R=2688W state=TURN_R mark=- rpm=21.7,-21.7 deg=12.9 yaw=-101.5 ref=-174.7 dps=-34.7 trim=0.000 bias=0.013 encDeg=17.0 measured=20.4,-6.2 pwm=56,-48
+16:07:20.580 L=2276W C=2679W R=2731W state=TURN_R mark=- rpm=21.7,-21.7 deg=16.9 yaw=-105.5 ref=-174.7 dps=-41.0 trim=0.000 bias=0.013 encDeg=21.9 measured=23.5,-7.2 pwm=54,-49
+16:07:20.680 L=2306W C=2694W R=2774W state=TURN_R mark=- rpm=21.7,-21.7 deg=21.4 yaw=-110.0 ref=-174.7 dps=-43.5 trim=0.000 bias=0.013 encDeg=27.0 measured=19.3,-10.8 pwm=57,-48
+16:07:20.783 L=2342W C=2728W R=2826W state=TURN_R mark=- rpm=21.7,-21.7 deg=25.3 yaw=-113.9 ref=-174.7 dps=-37.3 trim=0.000 bias=0.013 encDeg=31.3 measured=17.2,-8.6 pwm=60,-52
+16:07:20.884 L=2364W C=2753W R=2869W state=TURN_R mark=- rpm=21.7,-21.7 deg=29.2 yaw=-117.8 ref=-174.7 dps=-41.9 trim=0.000 bias=0.013 encDeg=36.3 measured=21.4,-10.3 pwm=57,-52
+16:07:20.985 L=2377W C=2795W R=3084W state=TURN_R mark=- rpm=21.7,-21.7 deg=34.1 yaw=-122.7 ref=-174.7 dps=-49.9 trim=0.000 bias=0.013 encDeg=42.3 measured=23.3,-15.9 pwm=55,-49
+16:07:21.092 L=2405W C=2880W R=3756B state=TURN_R mark=- rpm=21.7,-21.7 deg=40.3 yaw=-128.9 ref=-174.7 dps=-60.2 trim=0.000 bias=0.013 encDeg=49.7 measured=23.6,-20.5 pwm=55,-46
+16:07:21.193 L=2433W C=2952W R=3813B state=TURN_R mark=- rpm=21.7,-21.7 deg=46.6 yaw=-135.1 ref=-174.7 dps=-61.4 trim=0.000 bias=0.013 encDeg=56.8 measured=22.3,-20.7 pwm=56,-46
+16:07:21.297 L=2456W C=3016W R=3831B state=TURN_R mark=- rpm=21.7,-21.7 deg=52.2 yaw=-140.8 ref=-174.7 dps=-53.4 trim=0.000 bias=0.013 encDeg=62.8 measured=16.3,-17.4 pwm=61,-49
+16:07:21.398 L=2500W C=3048W R=3843B state=TURN_R mark=- rpm=20.8,-20.8 deg=56.9 yaw=-145.5 ref=-174.7 dps=-47.8 trim=0.000 bias=0.013 encDeg=68.2 measured=17.4,-15.4 pwm=59,-50
+16:07:21.504 L=2525W C=3111W R=3817B state=TURN_R mark=- rpm=17.3,-17.3 deg=62.2 yaw=-150.8 ref=-174.7 dps=-49.7 trim=0.000 bias=0.013 encDeg=74.1 measured=16.1,-15.1 pwm=54,-44
+16:07:21.605 L=2537W C=3229W R=3811B state=TURN_R mark=- rpm=13.9,-13.9 deg=66.5 yaw=-155.1 ref=-174.7 dps=-41.2 trim=0.000 bias=0.013 encDeg=78.8 measured=15.3,-10.3 pwm=49,-42
+16:07:21.705 L=2560W C=3448B R=3804B state=TURN_R mark=- rpm=11.7,-11.7 deg=69.6 yaw=-158.2 ref=-174.7 dps=-29.0 trim=0.000 bias=0.013 encDeg=81.7 measured=8.6,-6.5 pwm=50,-42
+16:07:21.810 L=2597W C=3567B R=3805B state=TURN_R mark=- rpm=10.2,-10.2 deg=71.4 yaw=-160.0 ref=-174.7 dps=-16.4 trim=0.000 bias=0.013 encDeg=83.6 measured=5.1,-5.1 pwm=51,-41
+16:07:21.912 L=2609W C=3665B R=3787B state=TURN_R mark=- rpm=9.4,-9.4 deg=72.8 yaw=-161.4 ref=-174.7 dps=-15.1 trim=0.000 bias=0.013 encDeg=85.5 measured=8.6,-5.4 pwm=47,-40
+16:07:22.017 L=2645W C=3739B R=3741B state=TURN_R mark=- rpm=8.2,-8.2 deg=74.8 yaw=-163.4 ref=-174.7 dps=-18.8 trim=0.000 bias=0.013 encDeg=87.8 measured=4.1,-9.2 pwm=75,-35
+16:07:22.118 L=2663W C=3737B R=3616B state=TURN_R mark=- rpm=8.2,-8.2 deg=76.8 yaw=-165.4 ref=-174.7 dps=-18.8 trim=0.000 bias=0.013 encDeg=90.1 measured=5.1,-9.5 pwm=49,-34
+16:07:22.221 L=2674W C=3776B R=3390B state=TURN_R mark=- rpm=8.2,-8.2 deg=78.8 yaw=-167.4 ref=-174.7 dps=-19.5 trim=0.000 bias=0.013 encDeg=92.3 measured=3.1,-8.2 pwm=75,-35
+16:07:22.322 L=2704W C=3785B R=3216B state=TURN_R mark=- rpm=8.2,-8.2 deg=80.4 yaw=-169.0 ref=-174.7 dps=-17.7 trim=0.000 bias=0.013 encDeg=94.2 measured=5.4,-5.4 pwm=50,-38
+16:07:22.430 L=2713W C=3763B R=3138B state=TURN_R mark=- rpm=8.2,-8.2 deg=82.2 yaw=-170.7 ref=-174.7 dps=-16.5 trim=0.000 bias=0.013 encDeg=96.2 measured=5.4,-3.2 pwm=50,-75
+16:07:22.512 # Corner measured=-84.2 requested=-86.1 error=1.91
+16:07:22.520 L=2768W C=3775B R=3042W state=FOLLOW mark=- turn=LOCKED minMm=0.0 exit=coast rpm=0.0,0.0 yaw=-172.8 ref=-174.7 dps=-26.8 err=-1.9 fwdMm=0.0 leftMm=0.0 trim=0.000 bias=0.013 measured=7.5,-14.0 pwm=0,0
+16:07:22.562 L=2759W C=3791B R=3047W state=FOLLOW mark=- turn=LOCKED minMm=-0.6 exit=coast rpm=0.0,0.0 yaw=-174.0 ref=-174.7 dps=-28.0 err=-0.7 fwdMm=-0.1 leftMm=-0.0 trim=0.090 bias=0.013 measured=5.5,-9.0 pwm=0,0
+16:07:22.604 L=2748W C=3779B R=3053W state=FOLLOW mark=- turn=LOCKED minMm=-0.6 exit=coast rpm=0.0,0.0 yaw=-174.4 ref=-174.7 dps=-11.4 err=-0.3 fwdMm=-0.3 leftMm=-0.0 trim=0.037 bias=0.013 measured=-0.5,-2.8 pwm=0,0
+16:07:22.645 L=2752W C=3800B R=3043W state=FOLLOW mark=- turn=LOCKED minMm=-0.6 exit=ramp rpm=2.9,2.8 yaw=-174.3 ref=-174.7 dps=-1.2 err=-0.4 fwdMm=-0.2 leftMm=-0.0 trim=-0.007 bias=0.013 measured=0.0,0.0 pwm=75,75
+16:07:22.688 L=2770W C=3776B R=3021W state=FOLLOW mark=- turn=LOCKED minMm=0.3 exit=ramp rpm=8.6,8.5 yaw=-174.3 ref=-174.7 dps=-1.7 err=-0.4 fwdMm=0.5 leftMm=0.0 trim=-0.006 bias=0.013 measured=6.1,13.3 pwm=15,1
+16:07:22.733 L=2741W C=3792B R=3026W state=FOLLOW mark=- turn=LOCKED minMm=1.0 exit=ramp rpm=14.7,14.6 yaw=-174.4 ref=-174.7 dps=-0.8 err=-0.3 fwdMm=1.1 leftMm=0.0 trim=-0.005 bias=0.013 measured=5.1,9.2 pwm=25,17
+16:07:22.773 L=2752W C=3793B R=3041W state=FOLLOW mark=- turn=LOCKED minMm=1.5 exit=ramp rpm=18.6,17.2 yaw=-174.0 ref=-174.7 dps=6.5 err=-0.7 fwdMm=1.5 leftMm=0.0 trim=-0.048 bias=0.013 measured=1.8,15.3 pwm=75,19
+16:07:22.815 L=2743W C=3792B R=3047W state=FOLLOW mark=- turn=LOCKED minMm=2.6 exit=ramp rpm=27.7,24.1 yaw=-173.6 ref=-174.7 dps=8.7 err=-1.1 fwdMm=2.9 leftMm=0.0 trim=-0.069 bias=0.013 measured=11.2,10.3 pwm=44,37
+16:07:22.856 L=2723W C=3789B R=3045W state=FOLLOW mark=- turn=LOCKED minMm=3.6 exit=ramp rpm=32.4,30.6 yaw=-173.7 ref=-174.7 dps=-1.0 err=-1.0 fwdMm=4.0 leftMm=0.0 trim=-0.028 bias=0.013 measured=9.6,11.8 pwm=55,48
+16:07:22.899 L=2749W C=3798B R=3050W state=FOLLOW mark=- turn=LOCKED minMm=4.7 exit=ramp rpm=38.4,35.9 yaw=-173.8 ref=-174.7 dps=0.7 err=-0.9 fwdMm=5.2 leftMm=0.1 trim=-0.033 bias=0.013 measured=12.3,16.4 pwm=65,55
+16:07:22.942 L=2742W C=3786B R=3047W state=FOLLOW mark=- turn=LOCKED minMm=6.5 exit=ramp rpm=41.8,39.0 yaw=-173.7 ref=-174.7 dps=1.8 err=-1.0 fwdMm=6.2 leftMm=0.1 trim=-0.041 bias=0.013 measured=16.1,18.0 pwm=69,60
+16:07:22.985 L=2750W C=3796B R=3050W state=FOLLOW mark=- turn=LOCKED minMm=8.8 rpm=45.4,41.4 yaw=-173.6 ref=-174.7 dps=0.5 err=-1.1 fwdMm=8.4 leftMm=0.1 trim=-0.038 bias=0.013 measured=21.0,21.1 pwm=73,64
+16:07:23.026 L=2754W C=3802B R=3058W state=FOLLOW mark=- turn=LOCKED minMm=11.7 rpm=44.3,42.5 yaw=-173.8 ref=-174.7 dps=-2.3 err=-0.9 fwdMm=12.0 leftMm=0.2 trim=-0.021 bias=0.013 measured=30.0,26.9 pwm=65,62
+16:07:23.087 L=2735W C=3782B R=3046W state=FOLLOW mark=- turn=LOCKED minMm=14.9 rpm=42.9,43.9 yaw=-174.1 ref=-174.7 dps=-7.8 err=-0.6 fwdMm=14.9 leftMm=0.2 trim=0.012 bias=0.013 measured=34.7,26.7 pwm=60,66
+16:07:23.116 L=2772W C=3799B R=3048W state=FOLLOW mark=- turn=LOCKED minMm=18.1 rpm=41.9,45.0 yaw=-174.6 ref=-174.7 dps=-9.9 err=-0.1 fwdMm=18.3 leftMm=0.2 trim=0.036 bias=0.013 measured=34.3,26.7 pwm=59,69
+16:07:23.159 L=2774W C=3784B R=3054W state=FOLLOW mark=- turn=LOCKED minMm=21.1 rpm=41.2,45.6 yaw=-175.0 ref=-174.7 dps=-9.9 err=0.3 fwdMm=21.6 leftMm=0.2 trim=0.050 bias=0.013 measured=38.8,33.9 pwm=54,66
+16:07:23.206 L=2792W C=3798B R=3056W state=FOLLOW mark=- turn=LOCKED minMm=24.8 rpm=41.2,45.6 yaw=-175.4 ref=-174.7 dps=-7.0 err=0.7 fwdMm=25.4 leftMm=0.2 trim=0.051 bias=0.013 measured=36.6,35.0 pwm=56,66
+16:07:23.249 L=2779W C=3810B R=3049W state=FOLLOW mark=- turn=LOCKED minMm=28.4 rpm=41.8,45.0 yaw=-175.5 ref=-174.7 dps=-3.1 err=0.8 fwdMm=28.9 leftMm=0.2 trim=0.038 bias=0.013 measured=36.8,40.0 pwm=58,61
+16:07:23.290 L=2774W C=3781B R=3053W state=FOLLOW mark=- turn=LOCKED minMm=32.2 rpm=42.6,44.2 yaw=-175.3 ref=-174.7 dps=2.1 err=0.6 fwdMm=30.9 leftMm=0.1 trim=0.012 bias=0.013 measured=34.0,38.6 pwm=62,61
+16:07:23.334 L=2764W C=3775B R=3065W state=FOLLOW mark=- turn=LOCKED minMm=36.3 rpm=43.5,43.3 yaw=-175.1 ref=-174.7 dps=3.7 err=0.4 fwdMm=36.4 leftMm=0.1 trim=-0.001 bias=0.013 measured=40.0,42.1 pwm=60,56
+16:07:23.378 L=2766W C=3783B R=3078W state=FOLLOW mark=- turn=LOCKED minMm=39.9 rpm=43.1,43.7 yaw=-175.0 ref=-174.7 dps=1.1 err=0.4 fwdMm=40.1 leftMm=0.1 trim=0.008 bias=0.013 measured=39.7,35.5 pwm=59,63
+16:07:23.421 L=2756W C=3801B R=3073W state=FOLLOW mark=- turn=LOCKED minMm=43.7 rpm=42.4,44.4 yaw=-175.2 ref=-174.7 dps=-1.8 err=0.5 fwdMm=43.8 leftMm=0.0 trim=0.023 bias=0.013 measured=39.2,40.3 pwm=59,61
+16:07:23.466 L=2769W C=3793B R=3091W state=FOLLOW mark=- turn=LOCKED minMm=47.9 rpm=42.2,44.6 yaw=-175.3 ref=-174.7 dps=-1.7 err=0.6 fwdMm=48.0 leftMm=-0.0 trim=0.027 bias=0.013 measured=38.4,40.4 pwm=59,62
+16:07:23.507 L=2755W C=3809B R=3097W state=FOLLOW mark=- turn=LOCKED minMm=51.7 rpm=42.6,44.2 yaw=-175.2 ref=-174.7 dps=0.1 err=0.6 fwdMm=51.7 leftMm=-0.1 trim=0.018 bias=0.013 measured=37.5,39.9 pwm=61,62
+16:07:23.609 L=2762W C=3818B R=3079W state=FOLLOW mark=- turn=LOCKED minMm=60.0 rpm=44.1,42.7 yaw=-174.7 ref=-174.7 dps=5.8 err=0.0 fwdMm=59.6 leftMm=-0.1 trim=-0.022 bias=0.013 measured=32.7,39.0 pwm=69,60
+16:07:23.713 L=2758W C=3776B R=3080W state=FOLLOW mark=- turn=LOCKED minMm=68.0 rpm=45.7,41.1 yaw=-173.9 ref=-174.7 dps=7.8 err=-0.8 fwdMm=67.9 leftMm=-0.1 trim=-0.058 bias=0.013 measured=30.0,37.7 pwm=75,59
+16:07:23.820 L=2756W C=3795B R=3080W state=FOLLOW mark=- turn=LOCKED minMm=76.5 rpm=48.0,38.8 yaw=-172.6 ref=-174.7 dps=9.8 err=-2.0 fwdMm=78.7 leftMm=0.2 trim=-0.107 bias=0.013 measured=39.7,43.1 pwm=74,49
+16:07:23.923 L=2752W C=3782B R=3095W state=FOLLOW mark=- turn=LOCKED minMm=86.0 rpm=48.5,38.3 yaw=-172.0 ref=-174.7 dps=6.6 err=-2.7 fwdMm=88.7 leftMm=0.6 trim=-0.117 bias=0.013 measured=39.8,44.1 pwm=76,47
+16:07:24.022 # Ready for a new corner
+16:07:24.031 L=2752W C=3781B R=3069W state=FOLLOW mark=- turn=READY rpm=48.4,38.4 yaw=-171.6 ref=-174.7 dps=1.0 err=-3.1 fwdMm=96.9 leftMm=1.0 trim=-0.108 bias=0.013 measured=41.1,39.5 pwm=76,51
+16:07:24.132 L=2729W C=3776B R=3072W state=FOLLOW mark=- turn=READY rpm=47.6,39.2 yaw=-171.8 ref=-174.7 dps=-1.0 err=-2.9 fwdMm=106.1 leftMm=1.5 trim=-0.096 bias=0.013 measured=38.6,39.9 pwm=78,52
+16:07:24.242 L=2740W C=3796B R=3088W state=FOLLOW mark=- turn=READY rpm=47.7,39.1 yaw=-171.7 ref=-174.7 dps=1.6 err=-3.0 fwdMm=115.8 leftMm=2.0 trim=-0.110 bias=0.013 measured=40.7,42.0 pwm=77,49
+16:07:24.333 L=2748W C=3821B R=3071W state=FOLLOW mark=- turn=READY rpm=48.5,38.3 yaw=-171.5 ref=-174.7 dps=0.6 err=-3.2 fwdMm=125.9 leftMm=2.6 trim=-0.115 bias=0.013 measured=40.8,41.0 pwm=80,48
+16:07:24.436 L=2741W C=3784B R=3081W state=FOLLOW mark=- turn=READY rpm=49.2,37.6 yaw=-171.2 ref=-174.7 dps=3.0 err=-3.5 fwdMm=135.1 leftMm=3.1 trim=-0.135 bias=0.013 measured=37.7,41.4 pwm=85,46
+16:07:24.537 L=2740W C=3773B R=3075W state=FOLLOW mark=- turn=READY rpm=50.2,36.6 yaw=-170.7 ref=-174.7 dps=2.4 err=-3.9 fwdMm=143.9 leftMm=3.6 trim=-0.150 bias=0.013 measured=39.2,35.6 pwm=88,49
+16:07:24.644 L=2767W C=3786B R=3087W state=FOLLOW mark=- turn=READY rpm=45.9,40.9 yaw=-172.3 ref=-174.7 dps=-18.3 err=-2.3 fwdMm=154.7 leftMm=4.3 trim=-0.058 bias=0.013 measured=46.1,34.5 pwm=75,58
+16:07:24.748 L=2785W C=3796B R=3116B state=FOLLOW mark=- turn=READY rpm=44.1,42.7 yaw=-174.2 ref=-174.7 dps=-17.1 err=-0.5 fwdMm=163.7 leftMm=4.5 trim=-0.020 bias=0.013 measured=47.8,37.2 pwm=70,60
+16:07:24.848 L=2779W C=3794B R=3091W state=FOLLOW mark=- turn=READY rpm=44.3,42.5 yaw=-175.4 ref=-174.7 dps=-9.8 err=0.7 fwdMm=174.1 leftMm=4.5 trim=-0.017 bias=0.013 measured=49.4,45.0 pwm=68,54
+16:07:24.956 L=2810W C=3815B R=3079W state=FOLLOW mark=- turn=READY rpm=43.1,43.8 yaw=-176.3 ref=-174.7 dps=-6.5 err=1.6 fwdMm=187.4 leftMm=4.2 trim=0.008 bias=0.013 measured=45.8,44.1 pwm=68,56
+16:07:25.056 L=2808W C=3810B R=3108B state=FOLLOW mark=- turn=READY rpm=43.5,43.3 yaw=-176.4 ref=-174.7 dps=-2.3 err=1.8 fwdMm=195.8 leftMm=4.0 trim=-0.008 bias=0.013 measured=40.7,42.0 pwm=74,56
+16:07:25.157 L=2811W C=3807B R=3096W state=FOLLOW mark=R turn=READY rpm=46.1,40.7 yaw=-176.4 ref=-174.7 dps=2.5 err=1.7 fwdMm=205.8 leftMm=3.7 trim=-0.072 bias=0.013 measured=40.3,41.4 pwm=78,53
+16:07:25.261 L=2816W C=3815B R=3085W state=FOLLOW mark=R turn=READY rpm=47.8,39.0 yaw=-176.0 ref=-174.7 dps=3.0 err=1.4 fwdMm=216.8 leftMm=3.4 trim=-0.101 bias=0.013 measured=39.8,42.1 pwm=83,49
+16:07:25.361 L=2842W C=3799B R=3098W state=FOLLOW mark=R turn=READY rpm=48.7,38.1 yaw=-175.7 ref=-174.7 dps=4.4 err=1.0 fwdMm=225.1 leftMm=3.2 trim=-0.127 bias=0.013 measured=42.0,45.9 pwm=84,44
+16:07:25.462 L=2858W C=3797B R=3111B state=FOLLOW mark=R turn=READY rpm=47.6,39.2 yaw=-175.9 ref=-174.7 dps=-5.9 err=1.2 fwdMm=234.9 leftMm=3.0 trim=-0.088 bias=0.013 measured=46.6,39.3 pwm=79,50
+16:07:25.563 L=2879W C=3794B R=3118B state=FOLLOW mark=R turn=READY rpm=46.1,40.7 yaw=-176.8 ref=-174.7 dps=-8.1 err=2.1 fwdMm=244.5 leftMm=2.8 trim=-0.061 bias=0.013 measured=43.8,39.3 pwm=79,54
+16:07:25.663 L=2874W C=3813B R=3109B state=FOLLOW mark=R turn=READY rpm=47.2,39.6 yaw=-177.0 ref=-174.7 dps=-1.4 err=2.4 fwdMm=254.2 leftMm=2.4 trim=-0.088 bias=0.013 measured=44.0,43.1 pwm=81,49
+16:07:25.769 L=2884W C=3804B R=3112B state=FOLLOW mark=R turn=READY rpm=46.8,40.0 yaw=-177.3 ref=-174.7 dps=-5.0 err=2.6 fwdMm=264.5 leftMm=2.0 trim=-0.068 bias=0.013 measured=42.0,40.5 pwm=83,51
+16:07:25.871 L=2889W C=3791B R=3136B state=FOLLOW mark=R turn=READY rpm=46.8,40.0 yaw=-177.4 ref=-174.7 dps=2.2 err=2.7 fwdMm=272.7 leftMm=1.6 trim=-0.094 bias=0.013 measured=35.7,34.9 pwm=89,56
+16:07:25.972 L=2920W C=3802B R=3128B state=FOLLOW mark=R turn=READY rpm=46.5,40.3 yaw=-177.5 ref=-174.7 dps=-4.4 err=2.9 fwdMm=282.3 leftMm=1.1 trim=-0.064 bias=0.013 measured=46.3,38.8 pwm=81,54
+16:07:26.075 L=3055W C=3806B R=3169B state=FOLLOW mark=R turn=READY rpm=42.5,44.3 yaw=-178.9 ref=-174.7 dps=-14.5 err=4.2 fwdMm=293.9 leftMm=0.4 trim=0.022 bias=0.013 measured=48.0,40.0 pwm=72,61
+16:07:26.188 L=3244W C=3815B R=3165B state=FOLLOW mark=R turn=READY rpm=41.2,45.6 yaw=-180.3 ref=-174.7 dps=-10.3 err=5.6 fwdMm=305.0 leftMm=-0.5 trim=0.050 bias=0.013 measured=44.9,41.0 pwm=71,63
+16:07:26.296 L=3432W C=3816B R=3163B state=FOLLOW mark=- turn=READY rpm=42.8,44.0 yaw=-181.1 ref=-174.7 dps=-6.9 err=6.4 fwdMm=314.9 leftMm=-1.6 trim=0.005 bias=0.013 measured=49.7,45.7 pwm=69,57
+16:07:26.397 L=3608B C=3827B R=3181B state=FOLLOW mark=- turn=READY rpm=45.5,41.3 yaw=-181.6 ref=-174.7 dps=-3.5 err=6.9 fwdMm=325.6 leftMm=-2.8 trim=-0.050 bias=0.013 measured=44.8,45.0 pwm=78,52
+16:07:26.501 L=3663B C=3792B R=3186B state=FOLLOW mark=- turn=READY rpm=44.0,42.8 yaw=-181.8 ref=-174.7 dps=-4.5 err=7.2 fwdMm=335.4 leftMm=-4.0 trim=-0.007 bias=0.013 measured=42.0,40.3 pwm=78,58
+16:07:26.606 L=3707B C=3779B R=3195B state=FOLLOW mark=- turn=READY rpm=42.0,44.8 yaw=-182.4 ref=-174.7 dps=-4.9 err=7.7 fwdMm=344.7 leftMm=-5.2 trim=0.037 bias=0.013 measured=40.7,37.7 pwm=75,65
+16:07:26.706 L=3740B C=3735B R=3192B state=FOLLOW mark=- turn=READY rpm=42.1,44.7 yaw=-182.3 ref=-174.7 dps=3.7 err=7.6 fwdMm=354.6 leftMm=-6.5 trim=0.024 bias=0.013 measured=37.8,43.1 pwm=78,61
+16:07:26.809 L=3743B C=3721B R=3208B state=FOLLOW mark=- turn=READY rpm=43.8,43.0 yaw=-181.3 ref=-174.7 dps=8.8 err=6.6 fwdMm=366.0 leftMm=-8.0 trim=-0.010 bias=0.013 measured=45.0,49.6 pwm=76,52
+16:07:26.910 L=3778B C=3634B R=3206B state=FOLLOW mark=- turn=READY rpm=42.4,44.5 yaw=-181.0 ref=-174.7 dps=0.1 err=6.4 fwdMm=374.4 leftMm=-8.9 trim=0.036 bias=0.013 measured=44.0,42.0 pwm=74,61
+16:07:27.011 L=3762B C=3566B R=3221B state=FOLLOW mark=- turn=READY rpm=42.0,44.8 yaw=-180.8 ref=-174.7 dps=5.2 err=6.1 fwdMm=384.2 leftMm=-10.0 trim=0.024 bias=0.013 measured=36.4,42.2 pwm=80,62
+16:07:27.118 L=3776B C=3550B R=3209B state=FOLLOW mark=- turn=READY rpm=43.8,43.1 yaw=-179.8 ref=-174.7 dps=8.6 err=5.1 fwdMm=393.7 leftMm=-10.9 trim=-0.007 bias=0.013 measured=40.0,43.1 pwm=81,58
+16:07:27.221 L=3789B C=3496B R=3217B state=FOLLOW mark=- turn=READY rpm=44.1,42.7 yaw=-179.0 ref=-174.7 dps=8.5 err=4.4 fwdMm=405.2 leftMm=-11.9 trim=-0.017 bias=0.013 measured=31.1,39.9 pwm=90,60
+16:07:27.322 L=3773B C=3506B R=3204B state=FOLLOW mark=- turn=READY rpm=45.5,41.3 yaw=-177.9 ref=-174.7 dps=10.8 err=3.2 fwdMm=412.9 leftMm=-12.4 trim=-0.052 bias=0.013 measured=40.1,45.0 pwm=86,53
+16:07:27.422 L=3777B C=3413B R=3226B state=FOLLOW mark=- turn=READY rpm=43.7,43.1 yaw=-177.8 ref=-174.7 dps=-1.5 err=3.1 fwdMm=423.6 leftMm=-13.0 trim=0.004 bias=0.013 measured=50.3,46.8 pwm=74,55
+16:07:27.523 L=3799B C=3340B R=3252B state=FOLLOW mark=- turn=READY rpm=40.4,46.4 yaw=-178.7 ref=-174.7 dps=-8.9 err=4.0 fwdMm=434.7 leftMm=-13.7 trim=0.073 bias=0.013 measured=50.3,45.0 pwm=67,62
+16:07:27.627 L=3818B C=3347B R=3285B state=FOLLOW mark=- turn=READY rpm=39.5,47.4 yaw=-179.4 ref=-174.7 dps=-5.5 err=4.7 fwdMm=447.3 leftMm=-14.6 trim=0.091 bias=0.013 measured=48.0,44.1 pwm=66,65
+16:07:27.735 L=3829B C=3376B R=3306B state=FOLLOW mark=- turn=READY rpm=38.8,48.0 yaw=-179.8 ref=-174.7 dps=-3.4 err=5.1 fwdMm=458.9 leftMm=-15.6 trim=0.105 bias=0.013 measured=47.0,48.2 pwm=64,63
+16:07:27.835 L=3825B C=3345B R=3317B state=FOLLOW mark=- turn=READY rpm=40.0,46.8 yaw=-179.6 ref=-174.7 dps=2.4 err=4.9 fwdMm=467.7 leftMm=-16.4 trim=0.081 bias=0.013 measured=40.8,43.1 pwm=71,65
+16:07:27.935 L=3786B C=3344B R=3325B state=FOLLOW mark=- turn=READY rpm=40.4,46.4 yaw=-179.1 ref=-174.7 dps=4.3 err=4.4 fwdMm=476.6 leftMm=-17.2 trim=0.065 bias=0.013 measured=35.4,38.4 pwm=76,69
+16:07:28.039 L=3489W C=3318B R=3318B state=FOLLOW mark=- turn=READY rpm=41.5,45.3 yaw=-178.7 ref=-174.7 dps=5.6 err=4.0 fwdMm=486.3 leftMm=-17.9 trim=0.028 bias=0.013 measured=39.0,44.1 pwm=76,63
+16:07:28.147 L=2971W C=3270B R=3351B state=FOLLOW mark=R turn=READY rpm=50.0,36.8 yaw=-176.9 ref=-174.7 dps=20.5 err=2.2 fwdMm=498.3 leftMm=-18.6 trim=-0.152 bias=0.013 measured=37.0,48.0 pwm=94,43
+16:07:28.250 L=2913W C=3293B R=3335B state=FOLLOW mark=R turn=READY rpm=49.6,37.2 yaw=-176.1 ref=-174.7 dps=-0.0 err=1.4 fwdMm=507.0 leftMm=-18.8 trim=-0.116 bias=0.013 measured=47.5,42.2 pwm=86,47
+16:07:28.359 L=2924W C=3306B R=3329B state=FOLLOW mark=R turn=READY rpm=44.4,42.4 yaw=-177.5 ref=-174.7 dps=-13.4 err=2.9 fwdMm=519.7 leftMm=-19.3 trim=-0.024 bias=0.013 measured=47.0,41.0 pwm=77,58
+16:07:28.466 L=2916W C=3342B R=3351B state=FOLLOW mark=R turn=READY rpm=45.0,41.8 yaw=-178.2 ref=-174.7 dps=-4.2 err=3.5 fwdMm=529.2 leftMm=-19.8 trim=-0.041 bias=0.013 measured=45.5,43.9 pwm=79,55
+16:07:28.570 L=2927W C=3355B R=3350B state=FOLLOW mark=R turn=READY rpm=45.9,41.0 yaw=-178.2 ref=-174.7 dps=0.5 err=3.6 fwdMm=539.4 leftMm=-20.5 trim=-0.060 bias=0.013 measured=40.0,40.2 pwm=85,56
+16:07:28.670 L=2922W C=3367B R=3368B state=FOLLOW mark=R turn=READY rpm=45.9,40.9 yaw=-178.2 ref=-174.7 dps=-0.6 err=3.5 fwdMm=548.9 leftMm=-21.0 trim=-0.058 bias=0.013 measured=44.0,40.9 pwm=83,55
+16:07:28.773 L=2925W C=3367B R=3371B state=FOLLOW mark=R turn=READY rpm=44.0,42.8 yaw=-178.7 ref=-174.7 dps=-7.5 err=4.0 fwdMm=560.9 leftMm=-21.8 trim=-0.014 bias=0.013 measured=49.3,43.1 pwm=75,57
+16:07:28.882 L=2959W C=3419B R=3367B state=FOLLOW mark=- turn=READY rpm=44.8,42.0 yaw=-180.3 ref=-174.7 dps=-14.3 err=5.6 fwdMm=570.9 leftMm=-22.6 trim=-0.036 bias=0.013 measured=50.4,40.9 pwm=74,57
+16:07:28.993 L=2980W C=3506B R=3434B state=FOLLOW mark=- turn=READY rpm=44.3,42.5 yaw=-181.9 ref=-174.7 dps=-14.6 err=7.3 fwdMm=583.7 leftMm=-24.1 trim=-0.020 bias=0.013 measured=50.7,42.1 pwm=72,58
+16:07:29.099 L=2999W C=3579B R=3498B state=FOLLOW mark=- turn=READY rpm=42.9,43.9 yaw=-183.5 ref=-174.7 dps=-14.3 err=8.9 fwdMm=593.0 leftMm=-25.4 trim=0.016 bias=0.013 measured=47.2,42.0 pwm=72,60
+16:07:29.204 L=3100W C=3648B R=3592B state=FOLLOW mark=- turn=READY rpm=42.5,44.3 yaw=-184.5 ref=-174.7 dps=-8.9 err=9.9 fwdMm=604.0 leftMm=-27.1 trim=0.023 bias=0.013 measured=47.2,42.2 pwm=70,61
+16:07:29.311 L=3287W C=3710B R=3544B state=FOLLOW mark=- turn=READY rpm=42.4,44.5 yaw=-185.2 ref=-174.7 dps=-6.7 err=10.6 fwdMm=614.0 leftMm=-28.9 trim=0.035 bias=0.013 measured=46.0,42.1 pwm=71,62
+16:07:29.415 L=3398W C=3791B R=3616B state=FOLLOW mark=- turn=READY rpm=42.0,44.8 yaw=-185.7 ref=-174.7 dps=-2.0 err=11.0 fwdMm=625.7 leftMm=-31.2 trim=0.032 bias=0.013 measured=42.9,46.2 pwm=72,60
+16:07:29.515 L=3403W C=3810B R=3647B state=FOLLOW mark=- turn=READY rpm=44.0,42.8 yaw=-185.1 ref=-174.7 dps=4.2 err=10.4 fwdMm=634.4 leftMm=-32.8 trim=-0.012 bias=0.013 measured=43.8,48.7 pwm=75,54
+16:07:29.616 L=3566W C=3827B R=3676B state=FOLLOW mark=- turn=READY rpm=43.9,42.9 yaw=-184.9 ref=-174.7 dps=1.7 err=10.2 fwdMm=645.3 leftMm=-34.8 trim=-0.010 bias=0.013 measured=49.0,50.3 pwm=70,52
+16:07:29.719 L=3655B C=3834B R=3776B state=FOLLOW mark=- turn=READY rpm=42.3,44.5 yaw=-185.0 ref=-174.7 dps=-0.3 err=10.3 fwdMm=656.4 leftMm=-36.8 trim=0.030 bias=0.013 measured=42.9,43.1 pwm=71,60
+16:07:29.827 L=3637B C=3827B R=3860B state=FOLLOW mark=- turn=READY rpm=43.0,43.9 yaw=-184.3 ref=-174.7 dps=7.8 err=9.6 fwdMm=666.9 leftMm=-38.7 trim=0.010 bias=0.013 measured=39.0,48.0 pwm=76,55
+16:07:29.928 L=3636B C=3807B R=3827B state=FOLLOW mark=- turn=READY rpm=44.7,42.1 yaw=-182.9 ref=-174.7 dps=13.6 err=8.3 fwdMm=676.1 leftMm=-40.2 trim=-0.031 bias=0.013 measured=33.6,41.2 pwm=85,57
+16:07:30.034 L=3594W C=3792B R=3798B state=FOLLOW mark=R turn=READY rpm=42.2,44.6 yaw=-182.2 ref=-174.7 dps=3.0 err=7.6 fwdMm=686.8 leftMm=-41.6 trim=0.028 bias=0.013 measured=45.7,43.1 pwm=72,61
+16:07:30.139 L=3592W C=3796B R=3804B state=FOLLOW mark=R turn=READY rpm=39.6,47.2 yaw=-182.6 ref=-174.7 dps=-3.6 err=7.9 fwdMm=698.0 leftMm=-43.2 trim=0.088 bias=0.013 measured=47.8,47.0 pwm=64,62
+16:07:30.244 L=3638B C=3864B R=3828B state=FOLLOW mark=R turn=READY overlap rpm=31.5,55.3 yaw=-183.1 ref=-174.7 dps=-2.3 err=8.4 fwdMm=709.7 leftMm=-44.9 trim=0.275 bias=0.013 measured=52.2,50.6 pwm=43,75
+16:07:30.351 L=3628B C=3933B R=3879B state=FOLLOW mark=R turn=READY overlap rpm=40.8,46.0 yaw=-180.5 ref=-174.7 dps=30.9 err=5.9 fwdMm=725.3 leftMm=-46.9 trim=0.059 bias=0.013 measured=65.4,65.7 pwm=44,45
+16:07:30.450 L=4095B C=3988B R=3911B state=FOLLOW mark=R turn=READY overlap rpm=31.3,55.6 yaw=-185.8 ref=-174.7 dps=-73.1 err=11.1 fwdMm=738.0 leftMm=-48.6 trim=0.280 bias=0.013 measured=52.6,72.5 pwm=34,54
+16:07:30.561 L=4093B C=3979B R=3920B state=FOLLOW mark=R turn=READY overlap rpm=31.3,55.6 yaw=-189.9 ref=-174.7 dps=-15.1 err=15.3 fwdMm=754.6 leftMm=-52.7 trim=0.280 bias=0.013 measured=50.7,61.4 pwm=32,61
+16:07:30.665 L=3716B C=3937B R=3914B state=FOLLOW mark=R turn=READY overlap rpm=31.3,55.6 yaw=-189.3 ref=-174.7 dps=-30.0 err=14.7 fwdMm=764.8 leftMm=-55.2 trim=0.280 bias=0.013 measured=40.8,66.7 pwm=39,55
+16:07:30.773 L=3642B C=3805B R=3823B state=FOLLOW mark=R turn=READY overlap rpm=31.3,55.6 yaw=-196.9 ref=-174.7 dps=-67.0 err=22.3 fwdMm=778.5 leftMm=-59.5 trim=0.280 bias=0.013 measured=44.8,74.0 pwm=34,47
+16:07:30.874 L=3409W C=3582B R=3580B state=FOLLOW mark=R turn=READY overlap rpm=31.3,55.6 yaw=-204.4 ref=-174.7 dps=-87.0 err=29.7 fwdMm=790.6 leftMm=-65.0 trim=0.280 bias=0.013 measured=39.3,69.1 pwm=36,49
+16:07:30.978 L=3341W C=3483B R=3189B state=FOLLOW mark=R turn=READY overlap rpm=31.3,55.6 yaw=-215.9 ref=-174.7 dps=-87.4 err=41.2 fwdMm=801.7 leftMm=-72.6 trim=0.280 bias=0.013 measured=41.9,72.8 pwm=33,43
+# Host stop | large heading error | corners=2
+16:07:31.081 L=3285W C=3341B R=2951W state=IDLE mark=- rpm=0.0,0.0 yaw=-232.8 ref=-174.7 dps=-172.3 trim=0.000 bias=0.013 measured=25.6,57.0 pwm=0,0
+16:07:31.180 L=3215W C=3152W R=2775W state=IDLE mark=- rpm=0.0,0.0 yaw=-256.3 ref=-174.7 dps=-256.0 trim=0.000 bias=0.013 measured=4.1,35.9 pwm=0,0
+16:07:31.283 L=3091W C=2987W R=2555W state=IDLE mark=- rpm=0.0,0.0 yaw=-275.1 ref=-174.7 dps=-149.5 trim=0.000 bias=0.013 measured=0.0,15.4 pwm=0,0
+16:07:31.384 L=2995W C=2886W R=2375W state=IDLE mark=- rpm=0.0,0.0 yaw=-277.6 ref=-174.7 dps=-23.9 trim=0.000 bias=0.013 measured=0.0,-1.7 pwm=0,0
+16:07:31.495 L=2933W C=2844W R=2564W state=IDLE mark=- rpm=0.0,0.0 yaw=-285.8 ref=-174.7 dps=-96.7 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:31.595 L=2976W C=2825W R=2739W state=IDLE mark=- rpm=0.0,0.0 yaw=-286.2 ref=-174.7 dps=39.3 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:31.696 L=3036W C=2936W R=2487W state=IDLE mark=- rpm=0.0,0.0 yaw=-295.9 ref=-174.7 dps=-137.5 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:31.803 L=3119W C=2982W R=2522W state=IDLE mark=- rpm=0.0,0.0 yaw=-306.5 ref=-174.7 dps=-93.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:31.908 L=3019W C=2790W R=2369W state=IDLE mark=- rpm=0.0,0.0 yaw=-316.6 ref=-174.7 dps=-81.0 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:32.018 L=3023W C=2764W R=2255W state=IDLE mark=- rpm=0.0,0.0 yaw=-318.5 ref=-174.7 dps=-8.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:32.119 L=3039W C=2752W R=2271W state=IDLE mark=- rpm=0.0,0.0 yaw=-319.9 ref=-174.7 dps=-34.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:32.229 L=3120W C=2788W R=2179W state=IDLE mark=- rpm=0.0,0.0 yaw=-316.5 ref=-174.7 dps=45.4 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0
+16:07:32.341 L=3177W C=2874W R=2345W state=IDLE mark=- rpm=0.0,0.0 yaw=-317.0 ref=-174.7 dps=-1.1 trim=0.000 bias=0.013 measured=0.0,0.0 pwm=0,0

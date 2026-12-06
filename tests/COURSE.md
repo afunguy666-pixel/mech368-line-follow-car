@@ -1,59 +1,43 @@
-# Six-corner replay
+# Gyro and six-corner tests
 
-From the repository root, use a C++17 compiler.
+From the repository root, build the actual sketch against host stubs.
 
 ```sh
-g++ -std=c++17 -O2 -Itests/stubs tests/course.cpp -o course
+g++ -std=c++17 -Itests/stubs tests/states.cpp -o states
+g++ -std=c++17 -Itests/stubs tests/course.cpp -o course
+./states
 ./course
-./course tests/course.world 60 45 60
-./course ../mech368-rev3/sim/worlds/course.world 60
+./course tests/course.world 54.5 45 54.5 0.95 2 1000 4000 54.5
 ```
 
-The optional arguments are the map path, centre probe distance ahead of the
-axle (mm), wheel response time constant (ms, default 45), and side probe
-distance ahead of the axle (mm, default equal to centre). The last argument
-allows a curved front edge. Lateral spacing comes from the sketch.
+Arguments after the map are actual centre distance ahead of axle (mm), wheel lag (ms), actual side distance (mm), right wheel ground-speed multiplier, injected left heading disturbance (degrees at 5.5 s), white ADC, black ADC and configured axle-to-spot distance (mm). Omitting the final argument keeps the firmware setting. The instantaneous disturbance is sampled at 100 Hz, so keep it below 4 degrees for this test.
 
-Both configurations used a straight row at lateral offsets of −35, 0 and +35 mm.
-Each distance was tested with 25, 45 and 70 ms wheel lag. All 30 runs passed
-the six gates in order (right, right, left, left, right, right), each with six
-pivots and zero searches.
+The state tests exercise calibration, both signs of heading correction, relative odometry, single-threshold classification, corners with disagreement between encoder and gyro angles, drift recovery, overlapping corner marks in both directions, synchronized exit ramps, stops and sensor faults. The replay uses an 8 mm optical transition, 50 mm tape and a simulated gyro with constant 0.7 deg/s bias. Wheel speed follows ramped targets with first-order lag, bypassing PWM dynamics. The right-wheel multiplier changes ground motion without changing encoder counts.
 
-| Sketch setting | Diameter / track (mm) | Trim / minimum yaw | Distances ahead of axle (mm) | Passed |
-|---|---|---|---|---|
-| Rev4 front drive (`true`) | 45 / 103.47 estimated | 9% / 64° | 50, 54.5, 60, 65, 70 | 15/15 |
-| This car as measured (default, `false`) | 44 / 80 | 7% / 62° | 45, 54.5, 60, 65, 75 | 15/15 |
+## Results for the 44 mm wheel and 80 mm track configuration
 
-Re-run after the 150-degree turn cap and two-way search were added: the default (44 / 80) passed 21/21 at 40, 45, 54.5, 60, 65, 75 and 80 mm with 25, 45 and 70 ms lag (80 mm uses 2 searches with 25/45 ms lag). Below about 38 mm ahead of the axle the replay fails.
+The default run passed the six gates in order (R R L L R R) in 70.3 simulated seconds with no searches. Maximum absolute heading error at transition from TURN to FOLLOW was 2.0°. The replay also records the peak absolute error and overshoot in the first second after each return to FOLLOW. With a 2° left disturbance and right wheel ground motion scaled to 95% or 105%, both runs finished. From 6.5 to 12 s, maximum absolute heading deviation was 0.4° or less and lateral deviation was at most 4.2 mm.
 
-With 45 ms lag the Rev4 model reached the finish in 66.0 simulated seconds
-with spots at the chassis edge (54.5 mm), and 65.6 seconds at the estimated
-bracket position (65 mm). Both include startup. The model assumes the actual
-wheel geometry matches the selected setting. Verify the tread spacing on the car.
+| Firmware distance | White / black | Six-corner passes |
+|---|---|---|
+| Matches actual | 1000 / 4000 | 21/21 |
+| Matches actual | 2000 / 4000 | 21/21 |
+| Fixed at 55 mm | 1000 / 4000 | 11/21 |
+| Fixed at 55 mm | 2000 / 4000 | 10/21 |
 
-To repeat the cases in PowerShell, build `course.exe` and run the loop
-below with the distances of the row that matches `USE_REV4_GEOMETRY`.
+All 42 matched runs made exactly six pivots and zero searches. The state tests also replay the observed second right exit (2695, 3752, 3591), a mirrored left exit, interrupted clear intervals, a missing encoder, centre loss while locked and another corner in the same direction after rearming. The fixed-distance sweep shows sensitivity to incorrect mounting geometry.
+
+Each row covers seven distances (40, 45, 54.5, 60, 65, 75, 80 mm) and three wheel lags (25, 45, 70 ms). Both side spots are level with the centre. Repeat the matched cases in PowerShell with the following loop.
 
 ```powershell
-foreach ($ahead in 45,54.5,60,65,75) {
-  foreach ($lag in 25,45,70) {
-    $run = ./course.exe tests/course.world $ahead $lag
-    if ($LASTEXITCODE -ne 0 -or $run[-1] -notmatch '6 pivots, 0 searches') { throw "Course replay failed" }
-    $run[-1]
+foreach ($white in 1000,2000) {
+  foreach ($d in 40,45,54.5,60,65,75,80) {
+    foreach ($lag in 25,45,70) {
+      ./course.exe tests/course.world $d $lag $d 1 0 $white 4000 $d
+      if ($LASTEXITCODE) { throw "Failed $white $d $lag" }
+    }
   }
 }
 ```
 
-The included fixture copies the line and start pose from the earlier MECH 368
-simulator. Its dimensions approximate the handout. The test runs the actual
-sketch every 5 ms, models each optical spot with an 8 mm transition between
-1000 and 3500 ADC counts, and feeds encoder counts back from the simulated
-wheel motion. Each wheel tracks its ramped RPM command with first-order lag.
-This bypasses the physical PWM response. There is no slip, electrical noise,
-obstacle handling or collision check.
-
-For each corner the test expects the matching turn state near the vertex,
-then checks that the centre spot crosses a gate on the outgoing tape 130 mm
-past the corner while facing along that leg. The test ends when the centre
-spot comes within 25 mm of the final endpoint after all six gates. It does
-not test end-of-line braking. A nonzero exit status indicates failure.
+A gate requires the expected pivot near the vertex, then the centre spot on the outgoing stripe 130 mm past the corner and facing down that leg. The test ends near the final endpoint. It does not verify end braking, actual motor response, mounting, changing gyro bias, IR noise or collision clearance.
