@@ -4,7 +4,7 @@ MECH 368 期末项目：一辆由 Arduino Nano 33 BLE Sense Rev2 控制的双轮
 
 > **当前状态（2026-12-06，独立巡线改版）**
 > - 电机、编码器、蓝牙遥控：已在实物上测试通过（见 [测试记录](docs/bench-test-log-2026-12-06.md)）。
-> - 独立巡线使用 BMI270 保持航向、测量转角，并结合编码器估算每段的横向偏移。[四弯实车测试](docs/track-2026-12-06/README.md)已按右、右、左、左跑完全程，约 34.1 秒。终点由电脑发送停车命令。先看[上车与调参](docs/line-tuning.zh-CN.md)。BLE 两版保持原样。
+> - 独立巡线使用 BMI270 保持航向、测量转角，并结合编码器估算每段的横向偏移。[四弯实车测试](docs/track-2026-12-06/README.md)使用当时的 55 mm 设置，按右、右、左、左跑完全程，约 34.1 秒。终点由电脑发送停车命令。先看[上车与调参](docs/line-tuning.zh-CN.md)。BLE 两版保持原样。
 > - 未完成：避障传感器、全程绝对定位、温度记录、电池电压监测（代码有，默认关闭）。
 
 ## 目录
@@ -57,7 +57,7 @@ MECH 368 期末项目：一辆由 Arduino Nano 33 BLE Sense Rev2 控制的双轮
 ## 使用方法（独立巡线）
 
 1. Arduino IDE → 开发板管理器安装 **Arduino Mbed OS Nano Boards**，开发板选 **Arduino Nano 33 BLE**。库管理器安装 **Arduino_APDS9960** 和 **Arduino_BMI270_BMM150**。遥控版本还需要 ArduinoBLE。
-2. 打开 `firmware/MECH368_LineFollow/MECH368_LineFollow.ino`。实测轮轴到光斑的前伸距离，填写 `SENSOR_AHEAD_MM`，当前设置为 55 mm。
+2. 打开 `firmware/MECH368_LineFollow/MECH368_LineFollow.ino`。这辆车经实测调参后采用 `SENSOR_AHEAD_MM = 50.0f`，对应转向前的目标前移距离为 15 mm。换车或移动探头后，可用轮轴到光斑的前伸距离作为调参起点。
 3. 首次架空轮子，通电保持静止。在 115200 串口发 `s` 取消自动启动。校准后手动左转，确认 `yaw` 增大。核对左 A2、中 A1、右 A0 和黑白阈值。
 4. 对准直线，发 `a` 启动。默认上电校准通过且中黑持续 3 秒会自动起步。串口命令与实车检查见[调参说明](docs/line-tuning.zh-CN.md)。
 

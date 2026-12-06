@@ -19,7 +19,7 @@ const float TRACK_WIDTH_M    = USE_REV4_GEOMETRY ? 0.103473747f : 0.080f;
 constexpr float SIDE_OFFSET_MM = 35.0f;  // left and right spots, not mounting holes
 // Measure axle to spot row. This controls how far to advance before pivoting.
 // Use 65 if the optical row projects 10.5 mm beyond that edge.
-float SENSOR_AHEAD_MM = 55.0f; // fixed on the car, configurable in the host replay
+float SENSOR_AHEAD_MM = 50.0f; // fixed on the car, configurable in the host replay
 constexpr float LINE_WIDTH_MM = 50.0f;
 const unsigned long IR_MS = 5;
 const int SIDE_CONFIRM = 4;           // consecutive samples (3..5)

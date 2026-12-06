@@ -1,6 +1,6 @@
 # 四弯实车测试 · 2026-12-06
 
-[本次固件](../../firmware/MECH368_LineFollow/MECH368_LineFollow.ino)在第二趟按右、右、左、左的顺序通过全部四弯。从首次进入 FOLLOW 到终点中探头离线约 34.1 秒。**终点由电脑发送停车指令。** 单独运行时，请在终点挥手或发送 `s` 停车。
+[本次固件](https://github.com/afunguy666-pixel/mech368-line-follow-car/blob/decdecf08551007c5902e3100de3c1d9fcc20924/firmware/MECH368_LineFollow/MECH368_LineFollow.ino)在第二趟按右、右、左、左的顺序通过全部四弯。从首次进入 FOLLOW 到终点中探头离线约 34.1 秒。**终点由电脑发送停车指令。** 单独运行时，请在终点挥手或发送 `s` 停车。
 
 ## 第二趟的转角和回线
 
@@ -17,7 +17,7 @@
 
 ## 复现实测版本
 
-使用 Nano 33 BLE Sense Rev2，轮径 44 mm，轮距 80 mm，光斑前伸 55 mm。左、中、右分别接 A2、A1、A0。单阈值依次为 3600、3320、3420，弯向保留 200 ms，原地转弯时限 4.5 秒。详见[上车与调参](../line-tuning.zh-CN.md)。
+使用 Nano 33 BLE Sense Rev2，轮径 44 mm，轮距 80 mm，`SENSOR_AHEAD_MM` 设为 55 mm。后续调参将默认值改为 50 mm，复现本页记录时请使用上方链接中的版本。左、中、右分别接 A2、A1、A0。单阈值依次为 3600、3320、3420，弯向保留 200 ms，原地转弯时限 4.5 秒。详见[上车与调参](../line-tuning.zh-CN.md)。
 
 - [第一趟串口记录](run-01.log)使用 3600、3250、3100 和 100 ms，完成两个右弯后偏离。
 - [第二趟串口记录](run-02.log)对应本次保存的固件。终点离线时车上仍有左转标记，进入 TURN_L 后电脑停车。日志末尾的 unexpected turn direction 来自当时按六弯地图运行的电脑监控程序。实车赛道共四弯。
