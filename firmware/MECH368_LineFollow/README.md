@@ -4,13 +4,13 @@ Open [MECH368_LineFollow.ino](MECH368_LineFollow.ino) in Arduino IDE. Install Ar
 
 The default (`USE_REV4_GEOMETRY = false`) is this car as measured: 44 mm wheels, 80 mm track, 7% trim limit and a 62-degree recovery gate. `true` selects the Rev4 front-drive CAD estimate (45 / 103.47 mm), which is not this build. The track width sets the encoder turn angle, so a wrong value makes every corner over- or under-turn.
 
-The three spots form one row at the front. Looking forward, A0 is 35 mm left of A1 and A2 is 35 mm right. On a centred 50 mm stripe the pattern is **W B W**. Measure the forward distance from the wheel axle to the spots on the floor for the [map replay](../../tests/COURSE.md).
+The three spots form one row at the front. Looking forward, the left spot (wired to A2) is 35 mm left of the centre (A1) and the right spot (A0) is 35 mm right. `IR_PIN = { A2, A1, A0 }`; the threshold arrays are in left, centre, right order. On a centred 50 mm stripe the pattern is **W B W**. Measure the forward distance from the wheel axle to the spots on the floor for the [map replay](../../tests/COURSE.md).
 
 ## First run
 
 1. Lift the wheels. For stationary readings set `START_ON_POWER_UP = false` or send `s` over USB. The 115200 monitor streams at 10 Hz even while stopped.
 2. Set the three `WHITE_ON` and `BLACK_ON` pairs at the top of the sketch. Values are examples. Each white threshold must be below its black threshold. Between the two, the previous colour persists. There is no calibration sequence.
-3. Check A0, A1 and A2 one at a time. With W B W, both wheel targets should settle near +42.4 RPM. Send `v` to compare measured RPM and signed PWM. Check that both wheels physically turn forward.
+3. Check the left (A2), centre (A1) and right (A0) sensors one at a time: covering the physical left one must change `L=`. With W B W, both wheel targets should settle near +42.4 RPM. Send `v` to compare measured RPM and signed PWM. Check that both wheels physically turn forward.
 4. With auto-start enabled the centre must stay black for 3 s. A swipe or `a` toggles operation, with a 1 s restart delay. A swipe also cancels countdown. Use `s` for an unconditional stop. `i` toggles streaming and `h` prints help. If the log says `NO_GESTURE`, use serial.
 
 ## Behaviour

@@ -76,9 +76,9 @@ int main(int argc, char** argv) try {
   for (simMs = 0; simMs <= 180000; simMs += 5) {
     Point forward{std::cos(c.yaw), std::sin(c.yaw)}, left{-forward.y, forward.x};
     Point middle = c.axle + forward * ahead, sides = c.axle + forward * sideAhead;
-    simAdc[0] = c.adc(sides + left * SIDE_OFFSET_MM);
-    simAdc[1] = c.adc(middle);
-    simAdc[2] = c.adc(sides - left * SIDE_OFFSET_MM);
+    simAdc[IR_PIN[0]] = c.adc(sides + left * SIDE_OFFSET_MM);   // physical left
+    simAdc[IR_PIN[1]] = c.adc(middle);
+    simAdc[IR_PIN[2]] = c.adc(sides - left * SIDE_OFFSET_MM);   // physical right
     leftCount = -std::lround(revL * LEFT_CPR);
     rightCount = std::lround(revR * RIGHT_CPR);
     if (simMs == 0) setup();
@@ -89,7 +89,7 @@ int main(int argc, char** argv) try {
       if (mode == "SEARCH_L" || mode == "SEARCH_R") ++searches;
       std::cout << simMs << " ms  axle " << c.axle.x << ',' << c.axle.y
                 << "  yaw " << std::remainder(c.yaw * 180 / PI, 360.)
-                << "  ADC " << simAdc[0] << ',' << simAdc[1] << ',' << simAdc[2]
+                << "  ADC " << simAdc[IR_PIN[0]] << ',' << simAdc[IR_PIN[1]] << ',' << simAdc[IR_PIN[2]]
                 << "  " << mode << '\n';
       previous = mode;
     }

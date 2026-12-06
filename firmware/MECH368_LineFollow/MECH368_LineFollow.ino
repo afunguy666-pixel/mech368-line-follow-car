@@ -1,6 +1,7 @@
 // MECH 368 standalone line follower | Nano 33 BLE Sense Rev2 + DRV8833
 // Install Arduino_APDS9960. USB at 115200: s stops, a or a swipe toggles.
-// A0/A1/A2 are left/centre/right, viewed from behind the car. Black reads high.
+// Viewed from behind the car: LEFT sensor on A2, centre on A1, RIGHT on A0
+// (checked on the car 2026-12-06). Black reads high.
 #include <Arduino.h>
 #include <Arduino_APDS9960.h>
 #include <math.h>
@@ -8,7 +9,9 @@
 // User settings. Replace these example 12-bit ADC thresholds independently.
 // At or above BLACK_ON = black, at or below WHITE_ON = white. In between,
 // keep the previous colour to reject flicker. No startup calibration.
-const int IR_PIN[3]   = { A0,   A1,   A2   };
+// Index 0 = physical LEFT, 1 = centre, 2 = physical RIGHT. The thresholds below
+// use the same order (left, centre, right), not pin order.
+const int IR_PIN[3]   = { A2,   A1,   A0   };
 constexpr int BLACK_ON[3] = { 2375, 2375, 2375 };
 constexpr int WHITE_ON[3] = { 2125, 2125, 2125 };
 

@@ -5,7 +5,7 @@
 
 constexpr int W = 1000, B = 3500;
 void sensors(int l, int c, int r) {
-  simAdc[0] = l; simAdc[1] = c; simAdc[2] = r;
+  simAdc[IR_PIN[0]] = l; simAdc[IR_PIN[1]] = c; simAdc[IR_PIN[2]] = r;
 }
 void tick(unsigned long ms) {
   for (unsigned long i = 0; i < ms; ++i) { ++simMs; loop(); }
