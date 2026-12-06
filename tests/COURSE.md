@@ -1,0 +1,58 @@
+# Six-corner replay
+
+From the repository root, use a C++17 compiler.
+
+```sh
+g++ -std=c++17 -O2 -Itests/stubs tests/course.cpp -o course
+./course
+./course tests/course.world 60 45 60
+./course ../mech368-rev3/sim/worlds/course.world 60
+```
+
+The optional arguments are the map path, centre probe distance ahead of the
+axle (mm), wheel response time constant (ms, default 45), and side probe
+distance ahead of the axle (mm, default equal to centre). The last argument
+allows a curved front edge. Lateral spacing comes from the sketch.
+
+Both configurations used a straight row at lateral offsets of −35, 0 and +35 mm.
+Each distance was tested with 25, 45 and 70 ms wheel lag. All 30 runs passed
+the six gates in order (right, right, left, left, right, right), each with six
+pivots and zero searches.
+
+| Sketch setting | Diameter / track (mm) | Trim / minimum yaw | Distances ahead of axle (mm) | Passed |
+|---|---|---|---|---|
+| Rev4 front drive (default) | 45 / 103.47 estimated | 9% / 64° | 50, 54.5, 60, 65, 70 | 15/15 |
+| Original | 44 / 80 | 7% / 62° | 45, 54.5, 60, 65, 75 | 15/15 |
+
+With 45 ms lag the Rev4 model reached the finish in 66.0 simulated seconds
+with spots at the chassis edge (54.5 mm), and 65.6 seconds at the estimated
+bracket position (65 mm). Both include startup. The model assumes the actual
+wheel geometry matches the selected setting. Verify the tread spacing on the car.
+
+To repeat the Rev4 cases in PowerShell, build `course.exe` and run the loop
+below. For the original car set `USE_REV4_GEOMETRY` to false, rebuild and
+use the distances in the second row.
+
+```powershell
+foreach ($ahead in 50,54.5,60,65,70) {
+  foreach ($lag in 25,45,70) {
+    $run = ./course.exe tests/course.world $ahead $lag
+    if ($LASTEXITCODE -ne 0 -or $run[-1] -notmatch '6 pivots, 0 searches') { throw "Course replay failed" }
+    $run[-1]
+  }
+}
+```
+
+The included fixture copies the line and start pose from the earlier MECH 368
+simulator. Its dimensions approximate the handout. The test runs the actual
+sketch every 5 ms, models each optical spot with an 8 mm transition between
+1000 and 3500 ADC counts, and feeds encoder counts back from the simulated
+wheel motion. Each wheel tracks its ramped RPM command with first-order lag.
+This bypasses the physical PWM response. There is no slip, electrical noise,
+obstacle handling or collision check.
+
+For each corner the test expects the matching turn state near the vertex,
+then checks that the centre spot crosses a gate on the outgoing tape 130 mm
+past the corner while facing along that leg. The test ends when the centre
+spot comes within 25 mm of the final endpoint after all six gates. It does
+not test end-of-line braking. A nonzero exit status indicates failure.
