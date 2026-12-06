@@ -2,7 +2,7 @@
 
 Open [MECH368_LineFollow.ino](MECH368_LineFollow.ino) in Arduino IDE. Install Arduino Mbed OS Nano Boards, select **Arduino Nano 33 BLE**, and install **Arduino_APDS9960**. The sketch is self-contained and runs on the car alone. See the [Chinese setup and tuning guide](../../docs/line-tuning.zh-CN.md) and [wiring](../../docs/wiring.md).
 
-The default uses the [Rev4 front-drive model](https://github.com/afunguy666-pixel/mech368-final-project/blob/codex/rev4-front-drive/hardware/vehicle/rev4/geometry.json), with a 45 mm wheel and an estimated 103.47 mm tread spacing. Verify the spacing after assembly. Set `USE_REV4_GEOMETRY = false` for the original 44/80 mm car. That also selects its tested 7% trim limit and 62-degree recovery gate.
+The default (`USE_REV4_GEOMETRY = false`) is this car as measured: 44 mm wheels, 80 mm track, 7% trim limit and a 62-degree recovery gate. `true` selects the Rev4 front-drive CAD estimate (45 / 103.47 mm), which is not this build. The track width sets the encoder turn angle, so a wrong value makes every corner over- or under-turn.
 
 The three spots form one row at the front. Looking forward, A0 is 35 mm left of A1 and A2 is 35 mm right. On a centred 50 mm stripe the pattern is **W B W**. Measure the forward distance from the wheel axle to the spots on the floor for the [map replay](../../tests/COURSE.md).
 
@@ -15,9 +15,9 @@ The three spots form one row at the front. Looking forward, A0 is 35 mm left of 
 
 ## Behaviour
 
-Every 5 ms the sketch reads three 12-bit channels. While the centre is black, a bounded side correction keeps both wheels moving forward. Four consecutive samples on one side set a pending mark. The mark survives a short white gap. Two centre-white samples trigger a pivot toward the mark. Without a mark the car searches slowly toward the last observed line offset.
+Every 5 ms the sketch reads three 12-bit channels. While the centre is black, a bounded side correction keeps both wheels moving forward. Four consecutive samples on one side set a pending mark. The mark survives a short white gap. Two centre-white samples trigger a pivot toward the mark. Without a mark the car searches slowly toward the last observed line offset for up to 90 degrees, then sweeps back the other way to 90 degrees past where it lost the line, then stops.
 
-A front spot can cross the same tape edge early in the turn. For a marked corner the default requires at least 64 degrees of encoder yaw and two centre-black samples. Set `MIN_TURN_DEG` to zero to accept the first stable centre black. Search has no angle gate. Recovery clears the mark and ignores the departing branch until both sides clear. Both sides black during approach overrides any mark. `JUNCTION` selects straight, left or right. A true T has no forward exit, so choose a side there.
+A front spot can cross the same tape edge early in the turn. For a marked corner the default requires at least 64 degrees of encoder yaw and two centre-black samples. Set `MIN_TURN_DEG` to zero to accept the first stable centre black. Search has no angle gate. A marked pivot that has not found the line after `MAX_TURN_DEG` (150) reverses into a search back past its start, so it can never swing round onto the line it came from. Recovery clears the mark and ignores the departing branch until both sides clear. Both sides black during approach overrides any mark. `JUNCTION` selects straight, left or right. A true T has no forward exit, so choose a side there.
 
 Wheel PI runs every 20 ms with the original motor and encoder signs, measured counts per turn (2798 left, 2785 right), and a target speed ramp. Stalls, persistent reverse feedback and unsuccessful turns/searches stop both wheels. Restart explicitly. Green indicates following, cyan turning, flashing cyan search, flashing magenta lost, and flashing red a wheel fault.
 

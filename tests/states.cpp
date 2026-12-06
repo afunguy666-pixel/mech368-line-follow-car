@@ -23,6 +23,12 @@ void fresh() {
   enter(ST_FOLLOW, simMs);
   samples(W,B,W,1);
 }
+// Add encoder counts for an in-place turn of deg degrees toward dir (+1 left).
+void turnBy(int dir, float deg) {
+  const float rev = deg * TRACK_WIDTH_M / (360 * WHEEL_DIAMETER_M);
+  leftCount += dir * lroundf(rev * LEFT_CPR);
+  rightCount += dir * lroundf(rev * RIGHT_CPR);
+}
 void stopped() {
   assert(!driving() && wheelL.target == 0 && wheelR.target == 0);
   assert(!simPwm[5] && !simPwm[6] && !simPwm[9] && !simPwm[10]);
@@ -144,6 +150,36 @@ int main() {
   samples(B,B,B,4);
   samples(B,W,W,(CROSS_TAIL_MS+CROSS_CLEAR_MS)/IR_MS+6);
   assert(state == ST_SEARCH && spin == 1 && !pending);
+  // marked turn that misses the line: 150 deg cap, reverse search back past the start, stop
+  fresh();
+  samples(B,B,W,SIDE_CONFIRM);
+  samples(W,W,W,CENTER_CONFIRM);
+  assert(state == ST_TURN && spin == 1);
+  turnBy(1, MAX_TURN_DEG - 5); samples(W,W,W,1);
+  assert(state == ST_TURN);
+  turnBy(1, 6); samples(W,W,W,1);
+  assert(state == ST_SEARCH && spin == -1 && searchLeg == 1);
+  turnBy(-1, MAX_TURN_DEG); samples(W,W,W,1);
+  assert(state == ST_SEARCH);
+  turnBy(-1, SEARCH_SWEEP_DEG + 1); samples(W,W,W,1);
+  assert(state == ST_GAVE_UP);
+  stopped();
+  // unmarked loss: sweep toward the last side, then back the other way, then stop
+  fresh();
+  samples(W,W,W,2);
+  assert(state == ST_SEARCH && spin == FIRST_SEARCH && searchLeg == 0);
+  turnBy(FIRST_SEARCH, SEARCH_SWEEP_DEG + 1); samples(W,W,W,1);
+  assert(state == ST_SEARCH && spin == -FIRST_SEARCH && searchLeg == 1);
+  turnBy(-FIRST_SEARCH, SEARCH_SWEEP_DEG); samples(W,W,W,1);
+  assert(state == ST_SEARCH);
+  samples(W,B,W,CENTER_CONFIRM);
+  assert(state == ST_FOLLOW);
+  fresh();
+  samples(W,W,W,2);
+  turnBy(FIRST_SEARCH, SEARCH_SWEEP_DEG + 1); samples(W,W,W,1);
+  turnBy(-FIRST_SEARCH, 2 * SEARCH_SWEEP_DEG + 1); samples(W,W,W,1);
+  assert(state == ST_GAVE_UP);
+  stopped();
   fresh();
   samples(B,B,W,SIDE_CONFIRM);
   samples(W,W,W,2);
@@ -162,5 +198,5 @@ int main() {
   }
   assert(state == ST_FAULT);
   stopped();
-  std::cout << "PASS start/stop, telemetry, thresholds, both corners, search, junctions, timeouts and wheel faults\n";
+  std::cout << "PASS start/stop, telemetry, thresholds, both corners, search (both ways), 150 deg turn cap, junctions, timeouts and wheel faults\n";
 }

@@ -12,10 +12,9 @@ const int IR_PIN[3]   = { A0,   A1,   A2   };
 constexpr int BLACK_ON[3] = { 2375, 2375, 2375 };
 constexpr int WHITE_ON[3] = { 2125, 2125, 2125 };
 
-// Rev4 front drive (codex/rev4-front-drive, hardware/vehicle/rev4/geometry.json).
-// The second wheel is mirrored in the CAD estimate. Measure tread centre to
-// tread centre on the assembled car. Set false for the original 44/80 mm car.
-constexpr bool USE_REV4_GEOMETRY = true;
+// false = this car as measured on 2026-12-06: 44 mm wheels, 80 mm track.
+// true = Rev4 front-drive CAD estimate (45 / 103.47 mm), not this build.
+constexpr bool USE_REV4_GEOMETRY = false;
 const float WHEEL_DIAMETER_M = USE_REV4_GEOMETRY ? 0.045f : 0.044f;
 const float TRACK_WIDTH_M    = USE_REV4_GEOMETRY ? 0.103473747f : 0.080f;
 constexpr float SIDE_OFFSET_MM = 35.0f;  // left and right spots, not mounting holes
@@ -43,7 +42,14 @@ const int FIRST_SEARCH = -1;          // no history: -1 right, +1 left
 // immediately. Ignore that early black until the encoders show this much
 // rotation. Set to 0 for literal first stable black. Never finish on angle alone.
 const float MIN_TURN_DEG = USE_REV4_GEOMETRY ? 64.0f : 62.0f;
-const unsigned long TURN_TIMEOUT_MS = 3200, SEARCH_TIMEOUT_MS = 2400;
+// A marked turn that has not found the line by MAX_TURN_DEG reverses into a
+// search back past its start, so it never swings round onto the old line.
+const float MAX_TURN_DEG = 150.0f;
+// Unmarked loss: search SEARCH_SWEEP_DEG toward the last side, then sweep
+// back the other way to SEARCH_SWEEP_DEG past the start, then stop.
+const float SEARCH_SWEEP_DEG = 90.0f;
+// Safety nets if the encoders show no rotation (per turn / per search leg).
+const unsigned long TURN_TIMEOUT_MS = 3200, SEARCH_TIMEOUT_MS = 6000;
 const bool START_ON_POWER_UP = true;
 const unsigned long START_DELAY_MS = 3000, RESTART_DELAY_MS = 1000;
 const unsigned long GESTURE_COOLDOWN_MS = 350; // suppress duplicate starts only
@@ -227,7 +233,8 @@ bool apdsOk = false, streamIR = true, verbose = false;
 int pending = 0, lastSide = 0, spin = 0, candidate = 0;
 int sideHits = 0, whiteHits = 0, blackHits = 0;
 bool inhibitMark = false;
-float trim = 0, turnDeg = 0;
+float trim = 0, turnDeg = 0, searchLimit = 0;
+int searchLeg = 0;
 long turnL = 0, turnR = 0;
 
 bool driving() {
@@ -289,9 +296,13 @@ float steering() {
   return (diff > 0 ? 1 : -1) * TRIM_MAX * mag / (1.0f - TRIM_DEADBAND);
 }
 
-void beginSpin(int dir, bool corner, unsigned long now) {
+// limitDeg / leg only matter for a search (leg 0 = first sweep, 1 = last).
+// No default arguments: the Arduino prototype generator repeats them.
+void beginSpin(int dir, bool corner, unsigned long now, float limitDeg, int leg) {
   spin = dir;
   turnDeg = 0;
+  searchLimit = limitDeg;
+  searchLeg = leg;
   noInterrupts();
   turnL = leftCount;
   turnR = rightCount;
@@ -328,6 +339,12 @@ void lineStep(unsigned long now, Junction junction) {
       pending = 0;
       inhibitMark = true; // do not mark the departing branch as another corner
       enter(ST_FOLLOW, now);
+    } else if (corner && turnDeg >= MAX_TURN_DEG) {
+      // missed the new line: swing back past the start, never onto the old line
+      beginSpin(-spin, false, now, MAX_TURN_DEG + SEARCH_SWEEP_DEG, 1);
+    } else if (!corner && turnDeg >= searchLimit) {
+      if (searchLeg == 0) beginSpin(-spin, false, now, 2 * SEARCH_SWEEP_DEG, 1);
+      else enter(ST_GAVE_UP, now);
     } else if (now - since >= (corner ? TURN_TIMEOUT_MS : SEARCH_TIMEOUT_MS)) {
       enter(ST_GAVE_UP, now);
     }
@@ -348,7 +365,7 @@ void lineStep(unsigned long now, Junction junction) {
     }
     if (junction != GO_STRAIGHT) {
       pending = junction == TAKE_LEFT ? 1 : -1;
-      beginSpin(pending, true, now);
+      beginSpin(pending, true, now, 0, 0);
     } else if (now - lastCrossMs >= CROSS_CLEAR_MS) {
       inhibitMark = side != 0;
       enter(ST_FOLLOW, now);
@@ -372,11 +389,11 @@ void lineStep(unsigned long now, Junction junction) {
 
   whiteHits = mid ? 0 : whiteHits + 1;
   if (whiteHits >= CENTER_CONFIRM) {
-    if (pending) beginSpin(pending, true, now);
+    if (pending) beginSpin(pending, true, now, 0, 0);
     // A side streak can straddle the centre's falling edge. Give it at
     // most SIDE_CONFIRM samples of centre white before slow search.
     else if (!sideHits || whiteHits >= SIDE_CONFIRM)
-      beginSpin(lastSide ? lastSide : FIRST_SEARCH, false, now);
+      beginSpin(lastSide ? lastSide : FIRST_SEARCH, false, now, SEARCH_SWEEP_DEG, 0);
   }
 }
 
@@ -444,7 +461,7 @@ void printStatus() {
   Serial.print(" mark="); Serial.print(pending > 0 ? "L" : pending < 0 ? "R" : "-");
   Serial.print(" rpm="); Serial.print(wheelL.target, 1);
   Serial.print(","); Serial.print(wheelR.target, 1);
-  if (state == ST_TURN) { Serial.print(" deg="); Serial.print(turnDeg, 1); }
+  if (state == ST_TURN || state == ST_SEARCH) { Serial.print(" deg="); Serial.print(turnDeg, 1); }
   if (verbose) {
     Serial.print(" measured="); Serial.print(wheelL.rpm, 1);
     Serial.print(","); Serial.print(wheelR.rpm, 1);

@@ -21,20 +21,21 @@ pivots and zero searches.
 
 | Sketch setting | Diameter / track (mm) | Trim / minimum yaw | Distances ahead of axle (mm) | Passed |
 |---|---|---|---|---|
-| Rev4 front drive (default) | 45 / 103.47 estimated | 9% / 64° | 50, 54.5, 60, 65, 70 | 15/15 |
-| Original | 44 / 80 | 7% / 62° | 45, 54.5, 60, 65, 75 | 15/15 |
+| Rev4 front drive (`true`) | 45 / 103.47 estimated | 9% / 64° | 50, 54.5, 60, 65, 70 | 15/15 |
+| This car as measured (default, `false`) | 44 / 80 | 7% / 62° | 45, 54.5, 60, 65, 75 | 15/15 |
+
+Re-run after the 150-degree turn cap and two-way search were added: the default (44 / 80) passed 21/21 at 40, 45, 54.5, 60, 65, 75 and 80 mm with 25, 45 and 70 ms lag (80 mm uses 2 searches with 25/45 ms lag). Below about 38 mm ahead of the axle the replay fails.
 
 With 45 ms lag the Rev4 model reached the finish in 66.0 simulated seconds
 with spots at the chassis edge (54.5 mm), and 65.6 seconds at the estimated
 bracket position (65 mm). Both include startup. The model assumes the actual
 wheel geometry matches the selected setting. Verify the tread spacing on the car.
 
-To repeat the Rev4 cases in PowerShell, build `course.exe` and run the loop
-below. For the original car set `USE_REV4_GEOMETRY` to false, rebuild and
-use the distances in the second row.
+To repeat the cases in PowerShell, build `course.exe` and run the loop
+below with the distances of the row that matches `USE_REV4_GEOMETRY`.
 
 ```powershell
-foreach ($ahead in 50,54.5,60,65,70) {
+foreach ($ahead in 45,54.5,60,65,75) {
   foreach ($lag in 25,45,70) {
     $run = ./course.exe tests/course.world $ahead $lag
     if ($LASTEXITCODE -ne 0 -or $run[-1] -notmatch '6 pivots, 0 searches') { throw "Course replay failed" }
