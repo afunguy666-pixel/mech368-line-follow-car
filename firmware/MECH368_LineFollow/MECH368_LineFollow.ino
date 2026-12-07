@@ -60,12 +60,46 @@ const bool START_ON_POWER_UP = true;
 const unsigned long START_DELAY_MS = 3000, RESTART_DELAY_MS = 1000;
 const unsigned long GESTURE_COOLDOWN_MS = 350; // suppress duplicate starts only
 
+// ---------------- Obstacle avoidance (two forward IR pairs) ----------------
+// LTE-4206 from 6 V via 150 ohm, LTR-4206 with 100 k pull-up to 3.3 V.
+// 12-bit reading: open floor reads high, a near obstacle pulls it LOW.
+// Measure with 'i' streaming (OL / OR columns) and type the numbers here.
+bool OBSTACLE_ENABLED = true;               // 'o' toggles at run time
+const int OBST_PIN[2]   = { A3, A6 };       // physical left, right
+constexpr int OBST_NEAR[2]  = { 2800, 2800 };  // below = obstacle (placeholder, measure!)
+constexpr int OBST_CLEAR[2] = { 3200, 3200 };  // above = clear again (hysteresis)
+constexpr int OBST_CONFIRM = 4;             // consecutive 5 ms samples, both ways
+// Detour: turn away by AVOID_OUT_DEG, drive OUT, turn parallel, drive PASS,
+// turn back by AVOID_RETURN_DEG and drive until the centre probe finds tape.
+// MEASURE the lab obstacle and the car, the leg lengths follow from them:
+//   sideways offset = obstacle radius + car half width + margin
+//   PASS            = obstacle diameter + AVOID_PASS_EXTRA_MM
+float OBSTACLE_DIAMETER_MM = 100.0f;        // lab obstacle (placeholder, measure!)
+constexpr float CAR_HALF_WIDTH_MM = 60.0f;  // centre line to the widest point (wheel outside)
+constexpr float AVOID_MARGIN_MM = 45.0f;    // extra sideways room
+constexpr float AVOID_PASS_EXTRA_MM = 130.0f;
+constexpr float AVOID_OUT_DEG = 60.0f, AVOID_RETURN_DEG = 45.0f;
+constexpr float AVOID_EXTRA_MM = 100.0f;    // added to PASS if the return leg still sees it
+constexpr int   AVOID_MAX_RETRY = 2;
+constexpr float AVOID_REJOIN_MIN_MM = 30.0f;   // ignore black right after the pivot
+constexpr int   AVOID_DEFAULT_DIR = 1;      // both sensors equal: +1 go left, -1 go right
+constexpr int   AVOID_SIDE_MARGIN = 150;    // reading difference that picks a side
+constexpr unsigned long AVOID_BRAKE_MS = 250, AVOID_PIVOT_TIMEOUT_MS = 4000;
+constexpr float AVOID_SPEED_RATIO = 0.8f;   // detour legs at 80 % of STRAIGHT_MPS
+
+static_assert(OBST_CLEAR[0] > OBST_NEAR[0] && OBST_CLEAR[1] > OBST_NEAR[1],
+              "OBST_CLEAR must be above OBST_NEAR");
+static_assert(AVOID_OUT_DEG > 20 && AVOID_OUT_DEG <= 90 &&
+              AVOID_RETURN_DEG > 20 && AVOID_RETURN_DEG <= 90, "Detour angles 20..90 deg");
+
 static_assert(SIDE_CONFIRM >= 3 && SIDE_CONFIRM <= 5, "Choose 3..5 side samples");
 static_assert(SIDE_OFFSET_MM > LINE_WIDTH_MM / 2, "Side spots must straddle the tape");
 static_assert(TRIM_MAX >= 0 && TRIM_MAX < 1, "Both wheels must drive forward in FOLLOW");
 
 enum RunState { ST_IDLE, ST_COUNTDOWN, ST_FOLLOW, ST_ADVANCE, ST_TURN,
-                ST_SEARCH, ST_GAVE_UP, ST_FAULT };
+                ST_SEARCH, ST_AVOID, ST_GAVE_UP, ST_FAULT };
+enum AvoidPhase { AV_BRAKE, AV_TURN_OUT, AV_OUT, AV_TURN_PARALLEL, AV_PASS,
+                  AV_TURN_BACK, AV_RETURN, AV_ADVANCE, AV_ALIGN };
 
 struct Wheel {
   int in1, in2;
@@ -257,9 +291,18 @@ float trim = 0, turnDeg = 0, searchLimit = 0;
 float forwardMm = 0, lateralMm = 0, lastOdomYaw = 0;
 int searchLeg = 0;
 long turnL = 0, turnR = 0;
+// Obstacle sensing and detour state.
+int obstRaw[2] = {4095, 4095};
+bool obstSeen[2] = {};
+int obstHits[2] = {};
+AvoidPhase avPhase = AV_BRAKE;
+int avoidDir = 0, avoidRetries = 0;
+float avoidRef = 0, avoidOutMm = 0, avoidPassMm = 0, legHeading = 0;
+unsigned long avSince = 0;
 
 bool driving() {
-  return state == ST_FOLLOW || state == ST_ADVANCE || state == ST_TURN || state == ST_SEARCH;
+  return state == ST_FOLLOW || state == ST_ADVANCE || state == ST_TURN || state == ST_SEARCH ||
+         state == ST_AVOID;
 }
 
 const char* stateName() {
@@ -272,6 +315,11 @@ const char* stateName() {
     case ST_ADVANCE: return "ADVANCE";
     case ST_TURN: return spin > 0 ? "TURN_L" : "TURN_R";
     case ST_SEARCH: return spin > 0 ? "SEARCH_L" : "SEARCH_R";
+    case ST_AVOID: {
+      static const char* const names[] = { "AV_BRAKE", "AV_TURN_OUT", "AV_OUT",
+        "AV_TURN_PARALLEL", "AV_PASS", "AV_TURN_BACK", "AV_RETURN", "AV_ADVANCE", "AV_ALIGN" };
+      return names[avPhase];
+    }
     case ST_GAVE_UP: return "GAVE_UP";
     default: return "FAULT";
   }
@@ -380,7 +428,16 @@ void sampleIR() {
     raw[i] = analogRead(IR_PIN[i]);
     black[i] = raw[i] >= BLACK_ON[i];
   }
+  // Debounced with hysteresis: OBST_CONFIRM samples to set and to clear.
+  for (int i = 0; i < 2; ++i) {
+    obstRaw[i] = analogRead(OBST_PIN[i]);
+    bool flip = obstSeen[i] ? obstRaw[i] > OBST_CLEAR[i] : obstRaw[i] < OBST_NEAR[i];
+    obstHits[i] = flip ? obstHits[i] + 1 : 0;
+    if (obstHits[i] >= OBST_CONFIRM) { obstSeen[i] = !obstSeen[i]; obstHits[i] = 0; }
+  }
 }
+
+bool obstacleAhead() { return OBSTACLE_ENABLED && (obstSeen[0] || obstSeen[1]); }
 
 void anchorMotion() {
   turnStart = yaw;
@@ -430,6 +487,149 @@ void holdHeading(float irDeg) {
   if (!exiting && fabsf(err) < 6 && fabsf(nudge) < 0.5f)
     headingI = constrain(headingI + HEADING_KI * err * IR_MS * 0.001f, -0.10f, 0.10f);
   trim = constrain(HEADING_KP * err - HEADING_KD * rate + headingI, -TRIM_MAX, TRIM_MAX);
+}
+
+// ==================================================
+// Obstacle detour (spec Figure 5): leave the tape on the free side, run
+// parallel past the obstacle, cut back until the centre probe finds the tape,
+// then advance the axle onto it and turn back to the original heading.
+// Gyro holds every leg; encoders measure every distance.
+// ==================================================
+constexpr unsigned long AVOID_SETTLE_MS = 120;  // wheels at rest between legs
+
+bool avoidPivoting() {
+  return avPhase == AV_TURN_OUT || avPhase == AV_TURN_PARALLEL ||
+         avPhase == AV_TURN_BACK || avPhase == AV_ALIGN;
+}
+
+void avoidPhase(AvoidPhase p, unsigned long now) {
+  hardStop();
+  avPhase = p;
+  avSince = now;
+  anchorMotion();
+  blackHits = 0;
+  nudge = headingI = 0;
+  float target = avoidRef;
+  if (p == AV_TURN_OUT || p == AV_OUT) target = avoidRef + avoidDir * AVOID_OUT_DEG;
+  else if (p == AV_TURN_BACK || p == AV_RETURN || p == AV_ADVANCE)
+    target = avoidRef - avoidDir * AVOID_RETURN_DEG;
+  legHeading = heading = goal = target;
+  if (avoidPivoting()) spin = (goal - yaw) >= 0 ? 1 : -1;
+}
+
+void startAvoid(unsigned long now) {
+  avoidRef = heading;
+  avoidDir = 0;
+  avoidRetries = 0;
+  avoidOutMm = (OBSTACLE_DIAMETER_MM / 2 + CAR_HALF_WIDTH_MM + AVOID_MARGIN_MM) /
+               sinf(AVOID_OUT_DEG * PI / 180.0f);
+  avoidPassMm = OBSTACLE_DIAMETER_MM + AVOID_PASS_EXTRA_MM;
+  enter(ST_AVOID, now);
+  avoidPhase(AV_BRAKE, now);
+  Serial.print("# Obstacle OL="); Serial.print(obstRaw[0]);
+  Serial.print(" OR="); Serial.print(obstRaw[1]); Serial.println(" -> brake");
+}
+
+void avoidAbort(const char* why, unsigned long now) {
+  enter(ST_GAVE_UP, now);
+  Serial.print("# Detour stopped: "); Serial.println(why);
+}
+
+// The return leg (or the pivot towards it) still sees the obstacle:
+// turn parallel again and run AVOID_EXTRA_MM further before cutting back.
+void avoidRetry(unsigned long now) {
+  if (++avoidRetries > AVOID_MAX_RETRY) { avoidAbort("obstacle still ahead after retries", now); return; }
+  Serial.println("# Detour: obstacle still ahead, passing further");
+  avoidPassMm = AVOID_EXTRA_MM;
+  avoidPhase(AV_TURN_PARALLEL, now);
+}
+
+void finishAvoid(unsigned long now) {
+  heading = goal = avoidRef;
+  pending = 0;
+  lastSide = -avoidDir;        // if the centre misses, search the way we were heading
+  enter(ST_FOLLOW, now);
+  inhibitMark = true;          // outer probes crossed the tape at an angle: no corner mark
+  exiting = coasting = true;   // same smooth restart as after a corner
+  Serial.println("# Detour done, back on the line");
+}
+
+bool avoidPivotDone(unsigned long now) {
+  float remaining = spin * (goal - yaw);
+  float release = constrain(spin * rate * COAST_LOOKAHEAD_S + 0.35f, 1.2f, TURN_TOL_DEG);
+  if (remaining <= release) return true;
+  if (now - avSince >= AVOID_PIVOT_TIMEOUT_MS) avoidAbort("pivot timed out", now);
+  return false;
+}
+
+void avoidStep(unsigned long now) {
+  const unsigned long elapsed = now - avSince;
+  if (avPhase == AV_BRAKE) {
+    if (elapsed < AVOID_BRAKE_MS) return;
+    if (!obstacleAhead()) {          // a short false alarm: carry on following
+      heading = goal = avoidRef;
+      enter(ST_FOLLOW, now);
+      inhibitMark = true;
+      exiting = coasting = true;
+      Serial.println("# Obstacle gone after braking, resuming");
+      return;
+    }
+    if (obstSeen[0] && !obstSeen[1]) avoidDir = -1;       // blocked on the left: go right
+    else if (obstSeen[1] && !obstSeen[0]) avoidDir = 1;   // blocked on the right: go left
+    else {
+      // Both see it: go to the side whose reading is higher (farther away).
+      int diff = obstRaw[0] - obstRaw[1];
+      avoidDir = diff > AVOID_SIDE_MARGIN ? 1 : diff < -AVOID_SIDE_MARGIN ? -1 : AVOID_DEFAULT_DIR;
+    }
+    Serial.println(avoidDir > 0 ? "# Detour left" : "# Detour right");
+    avoidPhase(AV_TURN_OUT, now);
+    return;
+  }
+  if (elapsed < AVOID_SETTLE_MS) return;
+  const float travel = encoderMotion(false);
+  const float sinRet = sinf(AVOID_RETURN_DEG * PI / 180.0f);
+  switch (avPhase) {
+    case AV_TURN_OUT:
+      if (avoidPivotDone(now)) avoidPhase(AV_OUT, now);
+      break;
+    case AV_OUT:
+      holdHeading(0);
+      if (obstacleAhead()) avoidAbort("something ahead on the way out", now);
+      else if (travel >= avoidOutMm) avoidPhase(AV_TURN_PARALLEL, now);
+      break;
+    case AV_TURN_PARALLEL:
+      if (avoidPivotDone(now)) avoidPhase(AV_PASS, now);
+      break;
+    case AV_PASS:
+      holdHeading(0);
+      if (obstacleAhead()) avoidAbort("something ahead while passing", now);
+      else if (travel >= avoidPassMm) avoidPhase(AV_TURN_BACK, now);
+      break;
+    case AV_TURN_BACK:
+      if (obstacleAhead()) avoidRetry(now);
+      else if (avoidPivotDone(now)) avoidPhase(AV_RETURN, now);
+      break;
+    case AV_RETURN: {
+      holdHeading(0);
+      if (obstacleAhead()) { avoidRetry(now); break; }
+      blackHits = black[1] ? blackHits + 1 : 0;
+      const float lateral = avoidOutMm * sinf(AVOID_OUT_DEG * PI / 180.0f);
+      if (blackHits >= CENTER_CONFIRM && travel >= AVOID_REJOIN_MIN_MM) avoidPhase(AV_ADVANCE, now);
+      else if (travel > 2.0f * lateral / sinRet + 150.0f) avoidAbort("line not found on the way back", now);
+      break;
+    }
+    case AV_ADVANCE:
+      // The centre probe met the near edge. Drive on until the axle reaches
+      // the tape centre: probe distance plus half the tape along this slant.
+      holdHeading(0);
+      if (travel >= SENSOR_AHEAD_MM + LINE_WIDTH_MM / 2 / sinRet - COAST_MM)
+        avoidPhase(AV_ALIGN, now);
+      break;
+    case AV_ALIGN:
+      if (avoidPivotDone(now)) finishAvoid(now);
+      break;
+    default: break;
+  }
 }
 
 void updateExit(unsigned long now) {
@@ -487,6 +687,9 @@ void lineStep(unsigned long now) {
     }
   }
   if (!driving()) return;
+
+  if (state == ST_AVOID) { avoidStep(now); return; }
+  if (state == ST_FOLLOW && obstacleAhead()) { startAvoid(now); return; }
 
   if (state == ST_ADVANCE) {
     // At centre loss the front spot is at the far edge of the outgoing tape.
@@ -612,6 +815,19 @@ void desiredRPM(float& l, float& r) {
   l = r = 0;
   if (!driving()) return;
   float base = STRAIGHT_MPS * 60.0f / (PI * WHEEL_DIAMETER_M);
+  if (state == ST_AVOID) {
+    if (avPhase == AV_BRAKE || millis() - avSince < AVOID_SETTLE_MS) return;
+    if (avoidPivoting()) {
+      float fraction = constrain(spin * (goal - yaw) * 0.016f, 0.19f, TURN_RATIO);
+      r = spin * base * fraction;
+      l = -r;
+    } else {
+      base *= AVOID_SPEED_RATIO;
+      l = base * (1 - trim);
+      r = base * (1 + trim);
+    }
+    return;
+  }
   if (state == ST_TURN || state == ST_SEARCH) {
     float fraction = cornerSearch ? 0.19f : SEARCH_RATIO;
     if (state == ST_TURN) {
@@ -687,6 +903,7 @@ void printStatus() {
     Serial.print(black[i] ? "B" : "W");
   }
   Serial.print(" state="); Serial.print(stateName());
+  if (state == ST_AVOID && avoidDir) Serial.print(avoidDir > 0 ? " detour=L" : " detour=R");
   Serial.print(" mark="); Serial.print(pending > 0 ? "L" : pending < 0 ? "R" : "-");
   if (turnLocked) {
     Serial.print(" turn=LOCKED minMm="); Serial.print(exitTravelMm,1);
@@ -715,6 +932,12 @@ void printStatus() {
     Serial.print(" pwm="); Serial.print(wheelL.dir * wheelL.duty);
     Serial.print(","); Serial.print(wheelR.dir * wheelR.duty);
   }
+  for (int i = 0; i < 2; ++i) {
+    Serial.print(i == 0 ? " OL=" : " OR=");
+    Serial.print(obstRaw[i]);
+    Serial.print(obstSeen[i] ? "N" : "-");   // N = near (debounced)
+  }
+  if (!OBSTACLE_ENABLED) Serial.print(" avoid=OFF");
   if (!apdsOk) Serial.print(" NO_GESTURE");
   Serial.println();
 }
@@ -729,8 +952,12 @@ void inputs() {
       case 'g': case 'G': recal = true; break;
       case 'i': case 'I': streamIR = !streamIR; break;
       case 'v': case 'V': verbose = !verbose; break;
+      case 'o': case 'O':
+        OBSTACLE_ENABLED = !OBSTACLE_ENABLED;
+        Serial.println(OBSTACLE_ENABLED ? "# Obstacle avoidance ON" : "# Obstacle avoidance OFF");
+        break;
       case 'h': case 'H': case '?':
-        Serial.println("a/swipe toggle, s stop, g stop and calibrate, i stream, v measured RPM/PWM. B black, W white.");
+        Serial.println("a/swipe toggle, s stop, g stop and calibrate, i stream, v measured RPM/PWM, o obstacle avoidance on/off. B black, W white, N obstacle near.");
         break;
     }
   }
@@ -766,6 +993,7 @@ void updateLEDs() {
     case ST_FOLLOW: setRGB(false, true, false); break;
     case ST_ADVANCE: case ST_TURN: setRGB(false, true, true); break;
     case ST_SEARCH: setRGB(false, flash, flash); break;
+    case ST_AVOID: setRGB(true, true, false); break;   // steady yellow
     case ST_GAVE_UP: setRGB(flash, false, flash); break;
     case ST_FAULT: setRGB(flash, false, false); break;
   }
@@ -784,6 +1012,7 @@ void setup() {
 
   analogReadResolution(12);
   for (int i = 0; i < 3; i++) pinMode(IR_PIN[i], INPUT);
+  for (int i = 0; i < 2; i++) pinMode(OBST_PIN[i], INPUT);
 
   pinMode(LEFT_ENC_A, INPUT_PULLUP); pinMode(LEFT_ENC_B, INPUT_PULLUP);
   pinMode(RIGHT_ENC_A, INPUT_PULLUP); pinMode(RIGHT_ENC_B, INPUT_PULLUP);

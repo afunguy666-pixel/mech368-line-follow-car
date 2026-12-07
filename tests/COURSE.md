@@ -41,3 +41,14 @@ foreach ($white in 1000,2000) {
 ```
 
 A gate requires the expected pivot near the vertex, then the centre spot on the outgoing stripe 130 mm past the corner and facing down that leg. The test ends near the final endpoint. It does not verify end braking, actual motor response, mounting, changing gyro bias, IR noise or collision clearance.
+
+# Obstacle detour replay
+
+```sh
+g++ -std=c++17 -Itests/stubs tests/obstacle.cpp -o obstacle
+./obstacle [x offset mm] [radius mm] [range mm] [lag ms] [right wheel scale] [firmware diameter mm]
+```
+
+A straight 50 mm tape with a round obstacle 900 mm ahead. The two forward pairs (A3 left, A6 right) are modelled as five rays in a ±10° cone, 55 mm ahead of the axle and 20 mm either side; the reading falls linearly from 3900 at the range limit to 800 at contact. The body is assumed to reach 60 mm ahead of the axle, 70 mm behind and 55 mm to each side. A run passes when the body never touches the obstacle and the centre probe is on the tape, facing along it, in FOLLOW 1.7 m from the start.
+
+With the firmware diameter equal to the true one, offsets −40, −20, 0, 20, 40 mm, radii 30, 50, 75, 100 mm, ranges 80, 120, 150 mm, wheel lags 25 and 70 ms and right wheel scale 0.95, 1, 1.05 all passed (360/360). Minimum clearance was 13–65 mm and the offset after rejoining was under 3 mm. With the firmware diameter fixed at 100 mm, 15 runs with larger obstacles touched it, so set the diameter at or above the real one. The replay does not model IR noise, obstacle colour, wheel slip or the real chassis outline.
