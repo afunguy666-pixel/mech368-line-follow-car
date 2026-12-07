@@ -16,8 +16,8 @@ const int PROBE_PIN[2] = { A2, A0 };          // { LEFT, RIGHT }
 // A probe joins the tape at BLACK_ON and leaves it only below WHITE_ON.
 // 2026-12-07 00:59, probes lowered: on tape L ~4000, R 3640-3950.
 // Wood at this height not yet measured (was 2900-3270 when higher).
-constexpr int BLACK_ON[2] = { 3500, 3500 };
-constexpr int WHITE_ON[2] = { 3350, 3350 };
+constexpr int BLACK_ON[2] = { 3500, 3550 };
+constexpr int WHITE_ON[2] = { 3300, 3350 };
 
 // ---------------- Motors (DRV8833, verified 2026-12-06) ----------------
 const int LEFT_IN1 = 5,  LEFT_IN2 = 6;
@@ -29,9 +29,9 @@ const int MAX_PWM = 190;
 const int FORWARD_PWM    = 80;   // both on tape
 const int CORRECTION_PWM = 80;   // outer wheel while the other one stops
 const int TURN_PWM       = 80;   // pivot
-const int SLOW_TURN_PWM  = 70;   // pivot between 50 and 110 deg
+const int SLOW_TURN_PWM  = 55;   // pivot between 50 and 110 deg
 const float ANGLE_TOLERANCE         = 20.0f; // both probes on tape near 90
-const float SINGLE_SENSOR_TOLERANCE = 10.0f; // one probe on tape near 90
+const float SINGLE_SENSOR_TOLERANCE = 50.0f; // one probe on tape near 90
 const unsigned long LOST_LINE_MS    = 50;
 const unsigned long SETTLE_MS       = 100;
 const unsigned long TURN_TIMEOUT_MS = 10000;
