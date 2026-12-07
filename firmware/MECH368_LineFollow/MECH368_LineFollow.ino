@@ -10,13 +10,14 @@
 // Two 12-bit thresholds per physical L/C/R probe (hysteresis).
 // A white probe turns black at BLACK_ON; a black probe turns white again
 // only below WHITE_ON, so a reading that wobbles at the line edge does not
-// flicker. Keep BLACK_ON above the grey 3200-3500 the side probes read on
-// the 2026-12-06 straights; WHITE_ON must stay above each probe's wood level.
-// The centre keeps its tested loss point (3320, wood read up to 3314 at a
-// corner) so corners trigger as before; its band sits above that instead.
+// flicker. Set from a static capture on 2026-12-07 (right probe lowered)
+// plus the 2026-12-06 track logs:
+//   L: line 3730-4000, wood up to 3340 while driving near the left corners
+//   C: line 3505-3760 (3431 at a turn rejoin), wood up to 3324
+//   R: line 3464-3610, wood 1580-2300 still; not yet driven at this height
 const int IR_PIN[3]   = { A2,   A1,   A0   };
-constexpr int BLACK_ON[3] = { 3600, 3400, 3420 };
-constexpr int WHITE_ON[3] = { 3450, 3320, 3270 };
+constexpr int BLACK_ON[3] = { 3580, 3410, 3300 };
+constexpr int WHITE_ON[3] = { 3480, 3345, 3150 };
 
 // false = this car as measured on 2026-12-06: 44 mm wheels, 80 mm track.
 // true = Rev4 front-drive CAD estimate (45 / 103.47 mm), not this build.
