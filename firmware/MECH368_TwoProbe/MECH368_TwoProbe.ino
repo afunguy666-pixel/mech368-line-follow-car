@@ -16,8 +16,8 @@ const int PROBE_PIN[2] = { A2, A0 };          // { LEFT, RIGHT }
 // A probe joins the tape at BLACK_ON and leaves it only below WHITE_ON.
 // 2026-12-07 00:59, probes lowered: on tape L ~4000, R 3640-3950.
 // Wood at this height not yet measured (was 2900-3270 when higher).
-constexpr int BLACK_ON[2] = { 3500, 3550 };
-constexpr int WHITE_ON[2] = { 3300, 3350 };
+constexpr int BLACK_ON[2] = { 3400, 3350 };
+constexpr int WHITE_ON[2] = { 3300, 3250 };
 
 // ---------------- Motors (DRV8833, verified 2026-12-06) ----------------
 const int LEFT_IN1 = 5,  LEFT_IN2 = 6;
