@@ -16,6 +16,8 @@
 //   b  capture BLACK (car centred on the tape, both probes on it)
 //      after both, new thresholds are applied and printed for pasting below
 //   r  restore the thresholds written in this sketch     p  print thresholds
+//   m  manual tilt-drive mode (remote only: drive packets come over BLE;
+//      0 leaves it, 1 switches straight to line following)
 //   h  help
 // Never starts by itself on power-up. Calibration is refused while running.
 // Thresholds from w/b live in RAM only: paste the printed lines over
@@ -66,22 +68,31 @@ const char* BLE_NAME = "MECH368-CAR";
 #define LINE_SERVICE_UUID "a3680010-7b2c-4f1e-9d3a-5c8e0f1b2a01"
 #define LINE_CMD_UUID     "a3680011-7b2c-4f1e-9d3a-5c8e0f1b2a01"  // write: 1 ASCII command byte
 #define LINE_STATUS_UUID  "a3680012-7b2c-4f1e-9d3a-5c8e0f1b2a01"  // read/notify: [state, flags]
-// Stop the motors if the remote disconnects while the car is following.
+#define LINE_DRIVE_UUID   "a3680013-7b2c-4f1e-9d3a-5c8e0f1b2a01"  // write: [fwd -100..100, turn -100..100, seq, 0]
+// Stop the motors if the remote disconnects while the car is following or in manual.
 const bool STOP_ON_BLE_DISCONNECT = true;
 // status byte 0
-enum BleState : uint8_t { BS_CAL = 0, BS_IDLE = 1, BS_FOLLOW = 2, BS_TURN = 3, BS_FAULT = 4 };
+enum BleState : uint8_t { BS_CAL = 0, BS_IDLE = 1, BS_FOLLOW = 2, BS_TURN = 3, BS_FAULT = 4, BS_MANUAL = 5 };
+
+// ---------------- Manual tilt drive (state MANUAL) ----------------
+// fwd/turn arrive as -100..100. turn > 0 = turn LEFT.
+const int MANUAL_FWD_PWM  = 120;   // wheel PWM at full forward tilt
+const int MANUAL_TURN_PWM = 90;    // added/subtracted per wheel at full roll
+const int MANUAL_MIN_PWM  = 45;    // below this the motors only hum: lift small commands to it
+const unsigned long MANUAL_TIMEOUT_MS = 500;   // no drive packet for this long -> stop
 // status byte 1
 const uint8_t BF_WHITE_DONE = 0x01, BF_BLACK_DONE = 0x02, BF_CUSTOM_THR = 0x04, BF_CAL_REJECTED = 0x08;
 
 BLEService lineService(LINE_SERVICE_UUID);
 BLEByteCharacteristic cmdChar(LINE_CMD_UUID, BLEWrite | BLEWriteWithoutResponse);
 BLECharacteristic statusChar(LINE_STATUS_UUID, BLERead | BLENotify, 2);
+BLECharacteristic driveChar(LINE_DRIVE_UUID, BLEWrite | BLEWriteWithoutResponse, 4);
 bool bleOk = false, bleWasConnected = false;
 uint8_t lastStatus[2] = { 0xFF, 0xFF };
 unsigned long lastStatusMs = 0;
 
 // ---------------- State ----------------
-enum State { IDLE, FOLLOW, TURN, FAULT };
+enum State { IDLE, FOLLOW, TURN, FAULT, MANUAL };
 State state = IDLE;
 const char* faultReason = "";
 int raw[2];
@@ -100,6 +111,10 @@ unsigned long lastGyroUs = 0, calStartMs = 0;
 
 int whiteRaw[2] = { -1, -1 }, blackRaw[2] = { -1, -1 };
 bool customThr = false, calRejected = false;
+
+int manualFwd = 0, manualTurn = 0;      // -100..100 from the remote
+bool manualArmed = false;               // a zero packet must arrive before the car moves
+unsigned long lastDriveMs = 0;
 
 // ---------------- Motors ----------------
 void driveMotor(int in1, int in2, int signedPWM) {
@@ -288,7 +303,7 @@ void applyCalibration() {
 }
 
 void captureSurface(bool black) {
-  if (state == FOLLOW || state == TURN) { Serial.println("# Stop the car (0) before calibrating."); return; }
+  if (state == FOLLOW || state == TURN || state == MANUAL) { Serial.println("# Stop the car (0) before calibrating."); return; }
   int* dst = black ? blackRaw : whiteRaw;
   sampleProbes(dst);
   Serial.print(black ? "# BLACK captured: L=" : "# WHITE captured: L=");
@@ -307,12 +322,49 @@ void restoreThresholds() {
   printThresholds();
 }
 
+// ---------------- Manual tilt drive ----------------
+void enterManual() {
+  stopMotors(); resetLineState();
+  manualFwd = manualTurn = 0; manualArmed = false; lastDriveMs = 0;
+  state = MANUAL;
+  Serial.println("# MANUAL tilt drive. Hold the remote level to arm. 0 = leave, 1 = line follow.");
+}
+
+int manualWheel(int fwd, int turn) {
+  long pwm = (long)fwd * MANUAL_FWD_PWM / 100 + (long)turn * MANUAL_TURN_PWM / 100;
+  if (pwm == 0) return 0;
+  int mag = abs((int)pwm);
+  if (mag < MANUAL_MIN_PWM) mag = MANUAL_MIN_PWM;
+  return pwm > 0 ? mag : -mag;
+}
+
+void manualDrive() {
+  if (!manualArmed || lastDriveMs == 0 || millis() - lastDriveMs > MANUAL_TIMEOUT_MS) { stopMotors(); return; }
+  // turn > 0 = left: right wheel faster.
+  drive(manualWheel(manualFwd, -manualTurn), manualWheel(manualFwd, manualTurn));
+}
+
+void handleDrivePacket() {
+  uint8_t buf[4];
+  if (driveChar.readValue(buf, 4) < 2) return;
+  manualFwd  = constrain((int8_t)buf[0], -100, 100);
+  manualTurn = constrain((int8_t)buf[1], -100, 100);
+  lastDriveMs = millis();
+  if (state == MANUAL && !manualArmed && manualFwd == 0 && manualTurn == 0) {
+    manualArmed = true;
+    Serial.println("# MANUAL armed");
+  }
+}
+
 // ---------------- Commands (serial and BLE) ----------------
 void handleCommand(char c) {
   if (c == '0' || c == 's' || c == 'S') {
     stopMotors(); resetLineState(); if (state != FAULT) state = IDLE;
+  } else if (c == 'm' || c == 'M') {
+    if (state == FAULT) Serial.println("# In FAULT. Send g first.");
+    else if (state != MANUAL) enterManual();
   } else if (c == '1' || c == 'a' || c == 'A') {
-    if (state == IDLE && calibrated) { resetLineState(); state = FOLLOW; }
+    if ((state == IDLE || state == MANUAL) && calibrated) { stopMotors(); resetLineState(); state = FOLLOW; }
     else if (state == FAULT) Serial.println("# In FAULT. Send g, then 1.");
     else if (!calibrated) Serial.println("# Wait for gyro calibration (or send g).");
   } else if (c == 'g' || c == 'G') {
@@ -328,7 +380,8 @@ void handleCommand(char c) {
   } else if (c == 'h' || c == 'H' || c == '?') {
     Serial.println("# 1/a start, 0/s stop, g recalibrate gyro (car still). B = on tape, W = off.");
     Serial.println("# w capture white (probes on floor), b capture black (car centred on tape),");
-    Serial.println("# r restore sketch thresholds, p print thresholds. Same letters work over BLE.");
+    Serial.println("# r restore sketch thresholds, p print thresholds, m manual tilt drive (remote).");
+    Serial.println("# Same letters work over BLE.");
   }
 }
 
@@ -345,6 +398,7 @@ void setupBle() {
   BLE.setAdvertisedService(lineService);
   lineService.addCharacteristic(cmdChar);
   lineService.addCharacteristic(statusChar);
+  lineService.addCharacteristic(driveChar);
   BLE.addService(lineService);
   cmdChar.writeValue(0);
   uint8_t st[2] = { BS_CAL, 0 };
@@ -358,6 +412,7 @@ uint8_t bleStateCode() {
   if (!calibrated) return BS_CAL;
   if (state == FOLLOW) return BS_FOLLOW;
   if (state == TURN) return BS_TURN;
+  if (state == MANUAL) return BS_MANUAL;
   return BS_IDLE;
 }
 
@@ -373,7 +428,7 @@ void handleBle() {
       lastStatus[0] = 0xFF;   // force a status push
     } else {
       Serial.println("# BLE remote disconnected");
-      if (STOP_ON_BLE_DISCONNECT && (state == FOLLOW || state == TURN)) {
+      if (STOP_ON_BLE_DISCONNECT && (state == FOLLOW || state == TURN || state == MANUAL)) {
         stopMotors(); resetLineState(); state = IDLE;
         Serial.println("# Stopped: remote link lost");
       }
@@ -382,6 +437,7 @@ void handleBle() {
   }
 
   if (cmdChar.written()) handleCommand((char)cmdChar.value());
+  if (driveChar.written()) handleDrivePacket();
 
   // Push status on change (and every 500 ms as a heartbeat).
   uint8_t st[2];
@@ -401,6 +457,7 @@ const char* stateName() {
   switch (state) {
     case IDLE: return "IDLE";
     case FOLLOW: return "FOLLOW";
+    case MANUAL: return manualArmed ? "MANUAL" : "MANUAL_WAIT_LEVEL";
     default: return settling ? "SETTLE" : "TURN";
   }
 }
@@ -434,6 +491,7 @@ void loop() {
   updateGyro();
   readProbes();
   if (state == FOLLOW || state == TURN) lineFollowing();
+  else if (state == MANUAL) manualDrive();
   else stopMotors();
   printStatus();
 }
