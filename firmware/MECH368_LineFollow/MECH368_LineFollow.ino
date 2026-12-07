@@ -71,10 +71,10 @@ constexpr int OBST_CLEAR[2] = { 3200, 3200 };  // above = clear again (hysteresi
 constexpr int OBST_CONFIRM = 4;             // consecutive 5 ms samples, both ways
 // Detour: turn away by AVOID_OUT_DEG, drive OUT, turn parallel, drive PASS,
 // turn back by AVOID_RETURN_DEG and drive until the centre probe finds tape.
-// MEASURE the lab obstacle and the car, the leg lengths follow from them:
+// The leg lengths follow from the obstacle and car size:
 //   sideways offset = obstacle radius + car half width + margin
 //   PASS            = obstacle diameter + AVOID_PASS_EXTRA_MM
-float OBSTACLE_DIAMETER_MM = 100.0f;        // lab obstacle (placeholder, measure!)
+float OBSTACLE_DIAMETER_MM = 100.0f;        // lab obstacle: 100 mm cylinder (confirmed 2026-12-07)
 constexpr float CAR_HALF_WIDTH_MM = 60.0f;  // centre line to the widest point (wheel outside)
 constexpr float AVOID_MARGIN_MM = 45.0f;    // extra sideways room
 constexpr float AVOID_PASS_EXTRA_MM = 130.0f;
