@@ -7,9 +7,16 @@
 #include <Arduino_BMI270_BMM150.h>
 #include <math.h>
 
-// One 12-bit threshold per physical L/C/R probe. Below it is bare wood.
+// Two 12-bit thresholds per physical L/C/R probe (hysteresis).
+// A white probe turns black at BLACK_ON; a black probe turns white again
+// only below WHITE_ON, so a reading that wobbles at the line edge does not
+// flicker. Keep BLACK_ON above the grey 3200-3500 the side probes read on
+// the 2026-12-06 straights; WHITE_ON must stay above each probe's wood level.
+// The centre keeps its tested loss point (3320, wood read up to 3314 at a
+// corner) so corners trigger as before; its band sits above that instead.
 const int IR_PIN[3]   = { A2,   A1,   A0   };
-constexpr int BLACK_ON[3] = { 3600, 3320, 3420 };
+constexpr int BLACK_ON[3] = { 3600, 3400, 3420 };
+constexpr int WHITE_ON[3] = { 3450, 3320, 3270 };
 
 // false = this car as measured on 2026-12-06: 44 mm wheels, 80 mm track.
 // true = Rev4 front-drive CAD estimate (45 / 103.47 mm), not this build.
@@ -22,10 +29,11 @@ constexpr float SIDE_OFFSET_MM = 35.0f;  // left and right spots, not mounting h
 float SENSOR_AHEAD_MM = 50.0f; // fixed on the car, configurable in the host replay
 constexpr float LINE_WIDTH_MM = 50.0f;
 const unsigned long IR_MS = 5;
-const int SIDE_CONFIRM = 4;           // consecutive samples (3..5)
+const int SIDE_WINDOW = 5;            // recent side samples considered
+const int SIDE_CONFIRM = 3;           // black samples in that window to mark a turn
 const int CENTER_CONFIRM = 2;         // debounce both loss and recovery
-const unsigned long MARK_HOLD_MS = 200; // briefly bridge a gap at the far edge
-const unsigned long LONG_SIDE_MS = 750; // a prolonged edge alongside the car suggests drift
+const unsigned long MARK_HOLD_MS = 400; // briefly bridge a gap at the far edge
+const unsigned long LONG_SIDE_MS = 1500; // a prolonged edge alongside the car suggests drift
 const unsigned long OVERLAP_MS = 850; // lifetime of a direction seen before both sides darken
 // Release both motors together at line acquisition. Let the remaining yaw
 // decay, then accelerate from one shared forward speed with gyro trim.
@@ -35,7 +43,7 @@ constexpr float COAST_LOOKAHEAD_S = 0.070f;
 constexpr int CLEAR_SIDE_SAMPLES = 6; // ordinary line recovery only
 // Consume each marked corner once. Both wheels must leave the old stripe
 // before a sustained wood/black/wood reading can arm another turn.
-constexpr float REARM_MM = 60.0f;
+constexpr float REARM_MM = 40.0f;
 constexpr unsigned long REARM_CLEAR_MS = 120, EXIT_LOST_MS = 60;
 
 const float STRAIGHT_MPS = 0.10f;
@@ -92,7 +100,8 @@ static_assert(OBST_CLEAR[0] > OBST_NEAR[0] && OBST_CLEAR[1] > OBST_NEAR[1],
 static_assert(AVOID_OUT_DEG > 20 && AVOID_OUT_DEG <= 90 &&
               AVOID_RETURN_DEG > 20 && AVOID_RETURN_DEG <= 90, "Detour angles 20..90 deg");
 
-static_assert(SIDE_CONFIRM >= 3 && SIDE_CONFIRM <= 5, "Choose 3..5 side samples");
+static_assert(SIDE_WINDOW >= 3 && SIDE_WINDOW <= 8, "Choose a 3..8 sample side window");
+static_assert(SIDE_CONFIRM >= 2 && SIDE_CONFIRM <= SIDE_WINDOW, "Choose 2..SIDE_WINDOW side hits");
 static_assert(SIDE_OFFSET_MM > LINE_WIDTH_MM / 2, "Side spots must straddle the tape");
 static_assert(TRIM_MAX >= 0 && TRIM_MAX < 1, "Both wheels must drive forward in FOLLOW");
 
@@ -150,10 +159,10 @@ const float WRONG_DIR_RPM = 8.0f;
 const unsigned long WRONG_DIR_TIME_MS = 500;
 
 constexpr bool validThreshold(int i) {
-  return 0 < BLACK_ON[i] && BLACK_ON[i] <= 4095;
+  return 0 < WHITE_ON[i] && WHITE_ON[i] <= BLACK_ON[i] && BLACK_ON[i] <= 4095;
 }
 static_assert(validThreshold(0) && validThreshold(1) && validThreshold(2),
-              "Each channel needs 0 < BLACK_ON <= 4095");
+              "Each channel needs 0 < WHITE_ON <= BLACK_ON <= 4095");
 
 void setRGB(bool r, bool g, bool b) {
   digitalWrite(LEDR, r ? LOW : HIGH);
@@ -272,6 +281,7 @@ bool black[3] = {};
 bool apdsOk = false, streamIR = true, verbose = false;
 int pending = 0, lastSide = 0, spin = 0, candidate = 0;
 int sideHits = 0, whiteHits = 0, blackHits = 0;
+uint8_t sideBits = 0; // newest side sample in bit 0
 bool inhibitMark = false, overlap = false;
 unsigned long overlapStart = 0, rampStart = 0;
 bool exiting = false, coasting = false;
@@ -333,6 +343,7 @@ void enter(RunState next, unsigned long now) {
   state = next;
   since = now;
   whiteHits = blackHits = sideHits = candidate = 0;
+  sideBits = 0;
   trim = 0;
   if (next == ST_FOLLOW) {
     forwardMm = lateralMm = 0;
@@ -426,7 +437,7 @@ void toggleRun() {
 void sampleIR() {
   for (int i = 0; i < 3; ++i) {
     raw[i] = analogRead(IR_PIN[i]);
-    black[i] = raw[i] >= BLACK_ON[i];
+    black[i] = raw[i] >= (black[i] ? WHITE_ON[i] : BLACK_ON[i]);
   }
   // Debounced with hysteresis: OBST_CONFIRM samples to set and to clear.
   for (int i = 0; i < 2; ++i) {
@@ -787,17 +798,25 @@ void lineStep(unsigned long now) {
   if (cue) lastSide = cue;
   else if (fabsf(nudge) > 1) lastSide = nudge > 0 ? 1 : -1;
 
-  if (!cue || cue != candidate) {
-    sideHits = 0;
+  // Count black side samples in a short window, so one white sample at a
+  // ragged edge no longer restarts confirmation. The other side resets it.
+  if (cue && cue != candidate) {
+    sideBits = 0;
+    candidate = cue;
     sideStartMs = now;
     longSide = false;
   }
-  if (cue && now-sideStartMs >= LONG_SIDE_MS) { longSide = true; pending = sideHits = 0; }
-  candidate = cue;
-  if (cue && !longSide) {
-    if (sideHits < SIDE_CONFIRM) ++sideHits;
-    if (sideHits >= SIDE_CONFIRM) pending = cue;
+  sideBits = uint8_t(((sideBits << 1) | (cue && cue == candidate ? 1 : 0)) & ((1 << SIDE_WINDOW) - 1));
+  int hits = 0;
+  for (uint8_t b = sideBits; b; b >>= 1) hits += b & 1;
+  if (!hits) {
+    candidate = 0;
+    sideStartMs = now;
+    longSide = false;
   }
+  if (candidate && now-sideStartMs >= LONG_SIDE_MS) { longSide = true; pending = 0; }
+  sideHits = longSide ? 0 : hits;
+  if (candidate && !longSide && hits >= SIDE_CONFIRM) pending = candidate;
   if (pending && cue == pending) lastSideMs = now;
   if (pending && !overlap && MARK_HOLD_MS && now - lastSideMs > MARK_HOLD_MS) pending = 0;
 
