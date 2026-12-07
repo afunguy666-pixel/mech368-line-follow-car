@@ -62,10 +62,14 @@ void clearExit() {
 void corner(int dir) {
   fresh();
   const int l = dir == 1 ? B : W, r = dir == -1 ? B : W;
+  // Scattered single hits (B W W B W) stay below SIDE_CONFIRM in the window.
+  samples(l,B,r,1); samples(W,B,W,2); samples(l,B,r,1); samples(W,B,W,1);
+  assert(!pending);
+  samples(W,B,W,SIDE_WINDOW);
+  // A ragged edge (B B W B) still marks: one white sample no longer resets.
   samples(l,B,r,SIDE_CONFIRM-1);
   assert(!pending);
   samples(W,B,W,1);
-  samples(l,B,r,SIDE_CONFIRM-1);
   assert(!pending);
   samples(l,B,r,1);
   assert(state == ST_FOLLOW && pending == dir);
@@ -135,10 +139,17 @@ int main() {
   fresh();
   samples(1500,B,850,100);
   assert(trim == 0 && !pending);
-  // Equality is black. One count below is wood, even immediately after black.
+  // Hysteresis: white turns black at BLACK_ON, black turns white below WHITE_ON.
+  sensors(W,W,W); sampleIR();
+  sensors(BLACK_ON[0]-1,BLACK_ON[1]-1,BLACK_ON[2]-1); sampleIR();
+  assert(!black[0] && !black[1] && !black[2]);
   sensors(BLACK_ON[0],BLACK_ON[1],BLACK_ON[2]); sampleIR();
   assert(black[0] && black[1] && black[2]);
   sensors(BLACK_ON[0]-1,BLACK_ON[1]-1,BLACK_ON[2]-1); sampleIR();
+  assert(black[0] && black[1] && black[2]);
+  sensors(WHITE_ON[0],WHITE_ON[1],WHITE_ON[2]); sampleIR();
+  assert(black[0] && black[1] && black[2]);
+  sensors(WHITE_ON[0]-1,WHITE_ON[1]-1,WHITE_ON[2]-1); sampleIR();
   assert(!black[0] && !black[1] && !black[2]);
   sensors(2790,3400,2180); sampleIR();
   assert(!black[0] && black[1] && !black[2]);
@@ -217,6 +228,15 @@ int main() {
     clearExit();
     samples(l,B,r,SIDE_CONFIRM); assert(pending==dir);
   }
+  // Left probe on the 2026-12-06 track: black only 3600-3830, so a reading
+  // wobbling around BLACK_ON must still mark (it never did with 4 in a row).
+  fresh();
+  for (int v : {3610,3580,3620,3560,3640}) samples(v,3700,2150,1);
+  assert(pending==1);
+  // Grey wood seen on straights (3200-3580 left, 3250 right) never marks.
+  fresh();
+  for (int i = 0; i < 40; ++i) samples(3263+(i%4)*100,3820,3250+(i%3)*50,1);
+  assert(!pending);
   // Third leg of the first full run. Wood on the right rose above 3100.
   // Preserve the left mark across the short gap before the centre clears.
   fresh(); samples(2884,3804,3112,10);
@@ -353,7 +373,7 @@ int main() {
   assert(state==ST_ADVANCE);
   leftCount-=600; rightCount+=600; samples(W,W,B,1);
   assert(state==ST_SEARCH && spin==-1);
-  fresh(); samples(W,B,B,160); assert(!pending && trim<0);
+  fresh(); samples(W,B,B,LONG_SIDE_MS/IR_MS+10); assert(!pending && trim<0);
   samples(W,W,B,2); assert(state==ST_SEARCH);
   fresh(); samples(B,B,W,5); samples(W,W,W,2); advance();
   turnBy(1,30); yaw=-25; samples(W,W,W,1);
