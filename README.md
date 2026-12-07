@@ -4,13 +4,14 @@ MECH 368 期末项目：一辆由 Arduino Nano 33 BLE Sense Rev2 控制的双轮
 
 > **当前状态（2026-12-06，独立巡线改版）**
 > - 电机、编码器、蓝牙遥控：已在实物上测试通过（见 [测试记录](docs/bench-test-log-2026-12-06.md)）。
-> - 独立巡线使用 BMI270 保持航向、测量转角，并结合编码器估算每段的横向偏移。[四弯实车测试](docs/track-2026-12-06/README.md)使用当时的 55 mm 设置，按右、右、左、左跑完全程，约 34.1 秒。终点由电脑发送停车命令。先看[上车与调参](docs/line-tuning.zh-CN.md)。BLE 两版保持原样。
+> - 独立巡线使用 BMI270 保持航向、测量转角，并结合编码器估算每段的横向偏移。[四弯实车测试](docs/track-2026-12-06/README.md)使用当时的 55 mm 设置，按右、右、左、左跑完全程，约 34.1 秒。终点由电脑发送停车命令。先看[上车与调参](docs/line-tuning.zh-CN.md)。原有两版 BLE 程序保持原样。
 > - 未完成：避障传感器、全程绝对定位、温度记录、电池电压监测（代码有，默认关闭）。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
+| [新版双 Nano 蓝牙遥控](firmware/direct_ble/README.md) | 车端和握杆需配套烧录。沿用独立巡线版轮速 PI，支持失联停车和车载手势解除急停。已编译并通过主机测试，待实车验证。 |
 | [`firmware/MECH368_LineFollow/`](firmware/MECH368_LineFollow/) | **主程序**：独立巡线（只烧小车，不需要遥控器）。最新、当前重点。 |
 | [`firmware/ble-line-follow/`](firmware/ble-line-follow/) | 小车 + 遥控器版本：蓝牙遥控 + 巡线模式切换 + 人工接管计数。两块板都要烧。 |
 | [`firmware/ble-drive-bench-tested/`](firmware/ble-drive-bench-tested/) | 只有蓝牙遥控（无巡线）的版本，已在实物上编译、上传并测试通过，作为基线保留。 |
