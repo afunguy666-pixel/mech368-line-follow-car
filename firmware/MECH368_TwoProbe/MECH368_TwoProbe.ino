@@ -14,10 +14,10 @@
 // Physical left/right viewed from behind the car.
 const int PROBE_PIN[2] = { A2, A0 };          // { LEFT, RIGHT }
 // A probe joins the tape at BLACK_ON and leaves it only below WHITE_ON.
-// Static capture 2026-12-07 00:44: on tape 3670-3900 (both), wood up to
-// L 3360 / R 3300, partly on the edge 3300-3500.
-constexpr int BLACK_ON[2] = { 3550, 3550 };
-constexpr int WHITE_ON[2] = { 3400, 3400 };
+// 2026-12-07 00:59, probes lowered: on tape L ~4000, R 3640-3950.
+// Wood at this height not yet measured (was 2900-3270 when higher).
+constexpr int BLACK_ON[2] = { 3500, 3500 };
+constexpr int WHITE_ON[2] = { 3350, 3350 };
 
 // ---------------- Motors (DRV8833, verified 2026-12-06) ----------------
 const int LEFT_IN1 = 5,  LEFT_IN2 = 6;
